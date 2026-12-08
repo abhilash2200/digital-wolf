@@ -1,103 +1,75 @@
-import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import { EnquiryButton } from "@/components/forms/EnquiryButton";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { SmartLink } from "@/components/ui/SmartLink";
 import { Pending, PlaceholderTag } from "@/components/ui/Placeholder";
 import { ANCHORS, CTA } from "@/constants/site";
-import { WORK } from "@/constants/content";
+import { WORK, WORK_WINDOW } from "@/constants/content";
 import type { CaseStudy } from "@/types/site";
 import { cn } from "@/lib/cn";
-
-type RailCard = { src: string; tone: string };
+import { WorkRibbon } from "./WorkRibbon";
 
 const isPlaceholder = (project: CaseStudy) => project.client === null;
 
 /**
- * Selected work: three full-bleed rows of project cards running as
- * continuous carousels — top row left → right, middle right → left, bottom
- * left → right (CSS, .work-row in globals.css; pause on hover). The rows
- * are decorative (duplicated for the seamless loop); the numbered list below
- * carries each project's details and case-study action. Reduced motion:
- * still rows.
+ * Selected work: an ember ribbon draws itself across the stage on scroll —
+ * in from the left, one loop, out to the right — with the project frames
+ * riding along it (WorkRibbon; desktop pins the stage). The ribbon is
+ * decorative; the numbered list below carries each project's details and
+ * case-study action.
  */
 export function CaseStudies() {
   const projects = [WORK.featured, ...WORK.supporting];
-  const [top, middle, bottom] = WORK.rows;
   return (
-    <section id={ANCHORS.work} aria-labelledby="work-heading" className="section-y overflow-x-clip">
-      <div className="container-dw">
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end lg:gap-x-6">
-          <SectionHeading
-            id="work-heading"
-            eyebrow={WORK.eyebrow}
-            title={WORK.heading}
-            className="lg:col-span-8"
-          />
-          <PlaceholderTag className="justify-self-start lg:col-span-4 lg:justify-self-end">
-            {WORK.railNote}
-          </PlaceholderTag>
+    <section
+      id={ANCHORS.work}
+      aria-labelledby="work-heading"
+      className="overflow-x-clip"
+    >
+      <WorkRibbon frames={WORK.frames} tileNote={WORK.tileNote}>
+        <div className="container-dw">
+          {/* Left column only: the ribbon's loop owns the right of the stage. */}
+          <div className="grid grid-cols-1 justify-items-start gap-6 lg:max-w-[44rem]">
+            <SectionHeading
+              id="work-heading"
+              eyebrow={WORK.eyebrow}
+              title={WORK.heading}
+            />
+            <PlaceholderTag>{WORK.railNote}</PlaceholderTag>
+          </div>
         </div>
-      </div>
+      </WorkRibbon>
 
-      {/* grid-cols-1 = minmax(0, 1fr): rows must not grow to their content width. */}
-      <div aria-hidden="true" className="mt-14 grid grid-cols-1 gap-3 md:mt-20 md:gap-4">
-        {top && <CardRow cards={top} direction="right" duration="70s" />}
-        {middle && <CardRow cards={middle} direction="left" duration="80s" />}
-        {bottom && <CardRow cards={bottom} direction="right" duration="64s" />}
-      </div>
-
-      <div className="container-dw mt-16 md:mt-24">
-        {projects.some(isPlaceholder) && (
-          <PlaceholderTag className="mb-8">Project content pending</PlaceholderTag>
-        )}
-        <ol data-reveal-group className="border-b border-line">
-          {projects.map((project, i) => (
-            <ProjectRow key={project.id} project={project} index={i + 1} featured={i === 0} />
-          ))}
-        </ol>
-        <div className="mt-12 md:mt-16">
-          <EnquiryButton size="lg" arrow>
-            {CTA.heroPrimary}
-          </EnquiryButton>
+      {/* Desktop: the opened window's surface starts here and runs to the
+          footer (WorkWindow), so what follows reads as inside that window. */}
+      <div
+        className="pt-12 pb-(--section-y) md:pt-16 lg:pt-20 lg:motion-safe:bg-(--window-tone)"
+        style={{ ["--window-tone" as string]: WORK_WINDOW.tone }}
+      >
+        <div className="container-dw">
+          {projects.some(isPlaceholder) && (
+            <PlaceholderTag className="mb-8">
+              Project content pending
+            </PlaceholderTag>
+          )}
+          <ol data-reveal-group className="border-b border-line">
+            {projects.map((project, i) => (
+              <ProjectRow
+                key={project.id}
+                project={project}
+                index={i + 1}
+                featured={i === 0}
+              />
+            ))}
+          </ol>
+          <div className="mt-12 md:mt-16">
+            <EnquiryButton size="lg" arrow>
+              {CTA.heroPrimary}
+            </EnquiryButton>
+          </div>
         </div>
       </div>
     </section>
-  );
-}
-
-/** One continuously running row: two identical tracks loop seamlessly. */
-function CardRow({
-  cards,
-  direction,
-  duration,
-}: {
-  cards: readonly RailCard[];
-  direction: "left" | "right";
-  duration: string;
-}) {
-  return (
-    <div className="work-row" data-dir={direction} style={{ ["--work-duration" as string]: duration }}>
-      {[0, 1].map((copy) => (
-        <div key={copy} className="work-track" data-copy={copy === 1 || undefined}>
-          {cards.map((card, i) => (
-            <div
-              key={`${card.src}-${i}`}
-              className="relative aspect-[4/3] w-[clamp(12rem,24vw,22rem)] shrink-0 overflow-hidden rounded-[6px] shadow-[inset_0_0_0_1px_rgb(17_17_17/0.06)]"
-              style={{ backgroundColor: card.tone }}
-            >
-              <Image
-                src={card.src}
-                alt=""
-                fill
-                sizes="(min-width: 768px) 24vw, 12rem"
-                className="object-cover"
-              />
-            </div>
-          ))}
-        </div>
-      ))}
-    </div>
   );
 }
 
@@ -124,7 +96,11 @@ function ProjectRow({
         className="col-start-2 grid gap-y-3 lg:col-span-11 lg:col-start-2 lg:grid-cols-11 lg:gap-x-6"
       >
         <div className="lg:col-span-4">
-          {featured && <p className="mb-2 text-[0.8125rem] text-ink-muted">Featured project</p>}
+          {featured && (
+            <p className="mb-2 text-[0.8125rem] text-ink-muted">
+              Featured project
+            </p>
+          )}
           <h3 id={`case-${project.id}`} className="text-card text-ink">
             {project.client ?? <Pending label="Client name to be supplied" />}
           </h3>
@@ -161,12 +137,21 @@ function ProjectRow({
   );
 }
 
-function CaseStudyAction({ project, className }: { project: CaseStudy; className?: string }) {
+function CaseStudyAction({
+  project,
+  className,
+}: {
+  project: CaseStudy;
+  className?: string;
+}) {
   if (project.href) {
     return (
       <SmartLink
         href={project.href}
-        className={cn("group/link inline-flex items-center gap-2 py-1 font-medium text-ink", className)}
+        className={cn(
+          "group/link inline-flex items-center gap-2 py-1 font-medium text-ink",
+          className,
+        )}
       >
         View case study
         <ArrowUpRight
@@ -178,5 +163,9 @@ function CaseStudyAction({ project, className }: { project: CaseStudy; className
     );
   }
   // No case study page yet — say so rather than linking to a dead route.
-  return <p className={cn("text-[0.9375rem] text-ink-muted", className)}>Case study coming soon</p>;
+  return (
+    <p className={cn("text-[0.9375rem] text-ink-muted", className)}>
+      Case study coming soon
+    </p>
+  );
 }

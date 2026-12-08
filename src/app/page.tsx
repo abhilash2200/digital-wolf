@@ -9,6 +9,7 @@ import { Testimonials } from "@/components/sections/Testimonials";
 import { FAQ } from "@/components/sections/FAQ";
 import { ContactSection } from "@/components/sections/ContactSection";
 import { ScrollChoreography } from "@/components/motion/ScrollChoreography";
+import { WorkWindow } from "@/components/motion/WorkWindow";
 import { PageTransition } from "@/components/motion/PageTransition";
 
 export default function Home() {
@@ -21,9 +22,12 @@ export default function Home() {
       <GrowthPhilosophy />
       <ProcessSection />
       <CaseStudies />
-      <Testimonials />
-      <FAQ />
-      <ContactSection />
+      {/* Inside the window Selected work opens, until the footer. */}
+      <WorkWindow>
+        <Testimonials />
+        <FAQ />
+        <ContactSection />
+      </WorkWindow>
       <ScrollChoreography />
     </PageTransition>
   );

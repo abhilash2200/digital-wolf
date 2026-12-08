@@ -135,7 +135,7 @@ export function ScrollChoreography() {
             ];
             const tl = gsap.timeline({
               defaults: { ease: "power2.inOut" },
-              scrollTrigger: { trigger: stage, start: "top top", end: "+=130%", pin: true, scrub: 0.8, anticipatePin: 1, refreshPriority: 1 },
+              scrollTrigger: { trigger: stage, start: "top top", end: "+=130%", pin: true, scrub: 0.8, anticipatePin: 1, refreshPriority: 2 },
             });
             cards.forEach((card, i) => {
               tl.from(card, { ...pile[i % pile.length], duration: 1 }, i * 0.06);
