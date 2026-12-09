@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Selected work: reference read-back draft</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Read-back of reference frames 1–16: what the motion is understood to be.
+   Placeholder concept cards (labelled), approved headline, site palette. */
+:root{color-scheme:light;--bg:#F8F8F6;--ink:#111;--muted:#555;--line:#E3E3E0;--ember:#FF5A1F}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Inter Tight",Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-weight:500;line-height:1.05;letter-spacing:-.02em;margin:0}
+h1{font-size:clamp(30px,4.2vw,48px)}
+h2{font-size:clamp(22px,2.4vw,30px);margin-bottom:16px}
+.lede{color:var(--muted);max-width:66ch;margin:14px 0 0}
+#track{position:relative;height:800vh;border-block:1px solid var(--line)}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--bg)}
+#cv{position:absolute;inset:0;width:100%;height:100%;z-index:2}
+.h{position:absolute;left:0;right:0;z-index:1;text-align:center;white-space:nowrap;font-weight:500;letter-spacing:-.045em;line-height:.9;font-size:clamp(44px,7.4vw,128px);will-change:transform}
+.h1{top:31%}
+.h2{top:calc(31% + clamp(44px,7.4vw,128px) * 1.3)}
+.cap{position:absolute;z-index:1;left:50%;top:calc(31% + clamp(44px,7.4vw,128px) * 1.05);transform:translateX(-50%);margin:0;font-size:13px;color:var(--muted);text-align:center;white-space:nowrap}
+.bl,.br{position:absolute;z-index:4;margin:0;font-size:14px;color:var(--muted)}
+.bl{left:max(5vw,16px);bottom:84px;max-width:24ch}
+.br{right:max(5vw,16px);bottom:84px;border-bottom:1px solid var(--ink);color:var(--ink);padding-bottom:4px}
+.grid{position:absolute;z-index:3;left:50%;top:48%;width:min(74vw,1300px);transform:translate(-50%,-50%);display:grid;grid-template-columns:repeat(3,1fr);gap:1.1vw;perspective:1400px;pointer-events:none}
+.tile{aspect-ratio:640/440;border-radius:10px;overflow:hidden;opacity:0;will-change:transform;box-shadow:0 1px 0 rgba(17,17,17,.06)}
+.tile canvas{display:block;width:100%;height:100%}
+.rule{position:absolute;z-index:3;left:max(5vw,16px);right:max(5vw,16px);height:1px;background:#cfcfca;transform-origin:0 50%;transform:scaleX(0)}
+.hud{position:absolute;z-index:5;left:max(5vw,16px);right:max(5vw,16px);bottom:20px;display:flex;align-items:center;gap:16px;font-size:14px}
+.hud .bar{flex:1;height:2px;background:var(--line);position:relative}
+.hud .bar i{position:absolute;inset:0 auto 0 0;background:var(--ink);width:0}
+#beat{flex:0 1 360px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer}
+button:hover{background:var(--ember);border-color:var(--ember);color:var(--ink)}
+button:focus-visible{outline:2px solid var(--ember);outline-offset:3px}
+.beats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));border-top:1px solid var(--ink);margin:0;padding:0;list-style:none}
+.beats li{padding:18px 20px 22px 0;border-bottom:1px solid var(--line)}
+.beats b{display:block;font-weight:500;font-size:17px;margin-bottom:4px}
+.beats span{color:var(--muted);font-size:15px}
+.beats em{font-style:normal;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.note{font-size:13px;color:var(--muted);margin-top:28px}
+@media(max-width:600px){.bl,.br{bottom:76px}.bl{max-width:18ch}.hud .bar{display:none}}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap">
+  <h1>What I understood from reference frames 1–16</h1>
+  <p class="lede">Scroll through the stage, or press Play. The cards are labelled placeholders, so this shows the motion only. Below the stage, each beat lists the reference frames it comes from.</p>
+</div></section>
+
+<section id="track" aria-label="Animation draft, scrubbed by scroll">
+  <div class="stage">
+    <div class="h h1" id="h1">Ideas Into Execution.</div>
+    <div class="h h2" id="h2">Execution Into Impact.</div>
+    <p class="cap" id="cap">Selected work</p>
+    <p class="bl">Concept art · project imagery pending</p>
+    <p class="br">Project content pending</p>
+    <canvas id="cv" aria-hidden="true"></canvas>
+    <div class="rule" id="rule"></div>
+    <div class="grid" id="grid" aria-hidden="true"></div>
+    <div class="hud"><span id="beat">1 · Headline lines enter</span><div class="bar"><i id="fill"></i></div><button id="play" type="button">Play</button></div>
+  </div>
+</section>
+
+<section class="band"><div class="wrap">
+  <h2>Beats, as read from the reference</h2>
+  <ul class="beats">
+    <li><b>1 · Lines enter, never stop</b><span><em>0–60%</em> Line one comes in from the left, line two from the right. They keep going, cross each other and leave on the opposite sides. Frames 1–4, 9–11.</span></li>
+    <li><b>2 · Strip rises</b><span><em>4–20%</em> A long, continuous strip of cards with tiny gaps sweeps up from the bottom left, across the back. Frames 2–4.</span></li>
+    <li><b>3 · Wide ring</b><span><em>20–45%</em> The strip swings to the front and wraps right round the headline in a wide, tilted ring. Near cards pass above the type and get very large; far cards stay small and lower. Every card shows its design, on both sides of the ring. Frames 5–8.</span></li>
+    <li><b>4 · Orbit lines</b><span><em>2–58%</em> Faint grey hairline ellipses trace the orbit and sweep round with it. Frames 2–10.</span></li>
+    <li><b>5 · Exit, top right</b><span><em>45–60%</em> The ring lifts and the strip streams out through the top right. Frames 9–11.</span></li>
+    <li><b>6 · Cards land as a grid</b><span><em>50–85%</em> Cards fly in one after another, tilted in 3D and slightly bent. The top row drops from above, the bottom row rises from below, and the last card comes in from the bottom-right corner. A hairline draws under the top row. Frames 11–15.</span></li>
+    <li><b>7 · Settled grid</b><span><em>86–100%</em> A 3×2 grid of landscape tiles with margins around it, held still. Frame 16.</span></li>
+  </ul>
+  <p class="note">Draft only. Inter Tight stands in for General Sans. The window opening and project list that follow on the site are left out here, because they aren't in the reference.</p>
+</div></section>
+
+<script>
+{
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),track=document.getElementById('track');
+const h1=document.getElementById('h1'),h2=document.getElementById('h2'),cap=document.getElementById('cap');
+const gridEl=document.getElementById('grid'),rule=document.getElementById('rule');
+const beatEl=document.getElementById('beat'),fill=document.getElementById('fill'),playBtn=document.getElementById('play');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const seg=(p,a,b)=>clamp((p-a)/(b-a));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const ease=t=>t<.5?2*t*t:1-(-2*t+2)**2/2;
+const out=t=>1-(1-t)**3;
+
+/* ---------- placeholder concept cards (landscape, contrasting) ---------- */
+const CW=640,CH=440,NCARDS=10;
+const BG=['#111111','#F2F1EC','#FF5A1F','#E4E2DC','#1d1d20','#FFFFFF','#2b2b2e','#EAEAE7','#FF5A1F','#F8F8F6'];
+const dark=c=>['#111111','#1d1d20','#2b2b2e'].includes(c);
+function paint(k){
+  const c=document.createElement('canvas');c.width=CW;c.height=CH;const g=c.getContext('2d');
+  const bg=BG[k],ink=dark(bg)?'#F8F8F6':'#111111',acc=bg==='#FF5A1F'?'#111111':'#FF5A1F';
+  g.beginPath();g.roundRect(0,0,CW,CH,18);g.clip();
+  g.fillStyle=bg;g.fillRect(0,0,CW,CH);
+  g.lineCap='round';
+  switch(k%5){
+    case 0:g.fillStyle=acc;g.beginPath();g.arc(430,200,120,0,7);g.fill();g.fillStyle=ink;g.beginPath();g.arc(470,190,62,0,7);g.fill();break;
+    case 1:for(let i=0;i<9;i++){g.fillStyle=i%3===1?acc:ink;g.fillRect(300+i*30,70,14,260)}break;
+    case 2:g.strokeStyle=ink;g.lineWidth=40;g.beginPath();g.moveTo(-20,300);g.bezierCurveTo(180,40,380,420,660,120);g.stroke();g.strokeStyle=acc;g.beginPath();g.moveTo(-20,360);g.bezierCurveTo(180,100,380,480,660,180);g.stroke();break;
+    case 3:g.strokeStyle=ink;g.lineWidth=3;for(let r=0;r<9;r++){g.beginPath();g.ellipse(420,200,30+r*22,18+r*13,-.35,0,7);g.stroke()}g.fillStyle=acc;g.beginPath();g.arc(420,200,22,0,7);g.fill();break;
+    case 4:g.fillStyle=ink;g.font='600 190px "Inter Tight",sans-serif';g.textBaseline='alphabetic';g.fillText(String(k+1).padStart(2,'0'),250,300);g.fillStyle=acc;g.fillRect(250,326,300,10);break;
+  }
+  g.fillStyle=ink;g.font='500 30px "Inter Tight",sans-serif';g.textBaseline='top';
+  g.fillText('Concept '+String(k+1).padStart(2,'0'),34,34);
+  g.globalAlpha=.62;g.font='400 20px "Inter Tight",sans-serif';g.fillText('Project pending',34,74);g.globalAlpha=1;
+  return c;
+}
+function mirror(src){const c=document.createElement('canvas');c.width=CW;c.height=CH;const g=c.getContext('2d');g.translate(CW,0);g.scale(-1,1);g.drawImage(src,0,0);return c}
+let cards=[],flipped=[];
+function buildCards(){
+  cards=Array.from({length:NCARDS},(_,k)=>paint(k));flipped=cards.map(mirror);
+  gridEl.innerHTML='';
+  for(let i=0;i<6;i++){const t=document.createElement('div');t.className='tile';const c=document.createElement('canvas');c.width=CW;c.height=CH;c.getContext('2d').drawImage(cards[i],0,0);t.appendChild(c);gridEl.appendChild(t)}
+}
+
+/* ---------- the band: a rigid hoop the strip travels round ----------
+   The cards sit on a wide hoop (radius set so each card bends only a little).
+   They spin round it while the whole hoop moves and changes its tilt, so the
+   shape comes from turning the band, never from bending a path sharply. */
+let W=0,H=0,dpr=1,F=0,R=0;
+const GAPW=.008,CWW=.27;                        // card width and gap, in stage widths
+/* Hoop keyframes: [p, cx (W), cy (H), cz (W), pitch, roll].
+   pitch < 0 lifts the near side; roll > 0 lifts the left side. */
+const KEYS=[
+  [.03,-.45,1.05,.25,-.42,-.32],
+  [.15,-.1,.55,.22,-.34,-.2],
+  [.27,0,.14,.18,-.3,.08],
+  [.4,.02,.04,.18,-.28,.16],
+  [.5,.24,-.42,.34,-.75,-.25],
+  [.6,.66,-1.35,.55,-1.15,-.5],
+];
+const cr=(a,b,c,d,t)=>.5*(2*b+(-a+c)*t+(2*a-5*b+4*c-d)*t*t+(-a+3*b-3*c+d)*t*t*t);
+function hoop(p){
+  let i=0;while(i<KEYS.length-2&&p>KEYS[i+1][0])i++;
+  const k0=KEYS[Math.max(0,i-1)],k1=KEYS[i],k2=KEYS[i+1],k3=KEYS[Math.min(KEYS.length-1,i+2)];
+  const t=clamp((p-k1[0])/(k2[0]-k1[0]));
+  const v=[1,2,3,4,5].map(d=>cr(k0[d],k1[d],k2[d],k3[d],t));
+  const pa=v[3],ro=v[4],cp=Math.cos(pa),sp=Math.sin(pa),cR=Math.cos(ro),sR=Math.sin(ro);
+  // local -> world: pitch about x, then roll about z, then translate
+  const M=([x,y,z])=>{const y1=y*cp-z*sp,z1=y*sp+z*cp;return [x*cR-y1*sR+v[0]*W,x*sR+y1*cR+v[1]*H,z1+v[2]*W]};
+  const N=([x,y,z])=>{const y1=y*cp-z*sp,z1=y*sp+z*cp;return [x*cR-y1*sR,x*sR+y1*cR,z1]};
+  return {M,N};
+}
+const proj=v=>{const s=F/(F+v[2]);return [W/2+v[0]*s,H/2+v[1]*s,s]};
+/* Spin: the strip's head angle. Decreasing angle = near side moves left. */
+const headAngle=p=>lerp(.62*Math.PI,-1.25*Math.PI,seg(p,.03,.6));
+
+/* One card on the hoop from angle a0 to a1 (a1 < a0), as overlapping slices. */
+const SL=24;
+function drawCard(k,a0,a1,ch,h){
+  const pt=(a,y)=>proj(h.M([R*Math.cos(a),y,R*Math.sin(a)]));
+  const s=pt(a0,0),e=pt(a1,0);
+  const img=e[0]<s[0]?flipped[k]:cards[k];     // reads left-to-right on screen
+  const sw=CW/SL;
+  for(let j=0;j<SL;j++){
+    const aa=lerp(a0,a1,j/SL),ab=lerp(a0,a1,(j+1)/SL);
+    const tl=pt(aa,-ch/2),bl=pt(aa,ch/2),tr=pt(ab,-ch/2);
+    if(Math.hypot(tr[0]-tl[0],tr[1]-tl[1])<.6)continue;
+    const n=h.N([Math.cos(aa),0,Math.sin(aa)]),wp=h.M([R*Math.cos(aa),0,R*Math.sin(aa)]);
+    const v=[wp[0],wp[1],wp[2]+F],vl=Math.hypot(...v);
+    const facing=Math.abs((n[0]*v[0]+n[1]*v[1]+n[2]*v[2])/vl);
+    ctx.setTransform(dpr*(tr[0]-tl[0])/sw,dpr*(tr[1]-tl[1])/sw,dpr*(bl[0]-tl[0])/CH,dpr*(bl[1]-tl[1])/CH,dpr*tl[0],dpr*tl[1]);
+    const w=Math.min(sw+1,CW-j*sw);
+    ctx.drawImage(img,j*sw,0,w,CH,0,0,w,CH);
+    const shade=(1-facing)**2*.45;
+    if(shade>.02){ctx.fillStyle=`rgba(17,17,17,${shade})`;ctx.fillRect(0,0,sw+.5,CH)}
+  }
+}
+
+/* Faint orbit hairlines: partial ellipses on the same hoop, so they tilt with it. */
+function orbit(p,alpha,h){
+  if(alpha<=0)return;
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.lineWidth=1;
+  for(const [k,ph] of [[1.07,.3],[1.2,1.5]]){
+    const start=ph-p*4*Math.PI,span=1.15*Math.PI,steps=90;
+    for(let i=0;i<steps;i++){
+      const u=i/steps,f=Math.sin(u*Math.PI),a=start+span*u,b=a+span/steps;
+      const A=proj(h.M([R*k*Math.cos(a),0,R*k*Math.sin(a)])),B=proj(h.M([R*k*Math.cos(b),0,R*k*Math.sin(b)]));
+      ctx.strokeStyle=`rgba(17,17,17,${.22*f*alpha})`;ctx.beginPath();ctx.moveTo(A[0],A[1]);ctx.lineTo(B[0],B[1]);ctx.stroke();
+    }
+  }
+}
+
+function resize(){
+  dpr=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;
+  cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);F=1.2*W;R=NCARDS*(CWW+GAPW)*W*1.08/(2*Math.PI);placeRule();draw();
+}
+function placeRule(){const t=gridEl.children[0];if(!t)return;const g=gridEl.getBoundingClientRect(),gap=parseFloat(getComputedStyle(gridEl).rowGap)||0;rule.style.top=(g.top-gridEl.parentElement.getBoundingClientRect().top+t.offsetHeight+gap/2)+'px'}
+
+/* Where each tile comes from: top row from above, bottom row from below,
+   the last from the bottom-right corner. [x vw, y vh, rotX, rotY, rotZ, scale] */
+const FROM=[[-6,-80,58,-18,-9,1.35],[0,-85,62,8,5,1.3],[14,-80,55,24,10,1.35],[-14,85,-55,-20,8,1.35],[0,90,-60,6,-5,1.3],[40,80,-40,34,-12,1.5]];
+const BEATS=[[.04,'1 · Headline lines enter'],[.2,'2 · Strip rises from the bottom left'],[.45,'3 · Wide ring round the headline'],[.52,'5 · Ring lifts, strip exits top right'],[.85,'6 · Cards land as a grid'],[1.01,'7 · Settled grid, hold']];
+let P=0;
+function draw(){
+  if(!W)return;
+  const p=reduce.matches?1:P,vw=W/100;
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);
+  /* headline: one continuous pass each way, crossing over */
+  const hx=seg(p,0,.6);
+  h1.style.transform=`translateX(${lerp(-95,95,hx)*vw}px)`;
+  h2.style.transform=`translateX(${lerp(95,-95,hx)*vw}px)`;
+  h1.style.opacity=h2.style.opacity=reduce.matches?0:1;
+  cap.style.opacity=reduce.matches?0:1-seg(p,.52,.6);
+  /* orbit lines, then the strip on its hoop */
+  const h=hoop(clamp(p,.03,.6));
+  orbit(p,seg(p,.02,.08)*(1-seg(p,.5,.58)),h);
+  const cw=CWW*W,ch=cw*CH/CW,step=(CWW+GAPW)*W/R,span=cw/R;
+  if(!reduce.matches&&p>.03&&p<.6){
+    const head=headAngle(p),list=[];
+    for(let i=0;i<NCARDS;i++){
+      const a0=head+i*step+span,a1=head+i*step,am=(a0+a1)/2;   // card i trails the head
+      list.push({i,a0,a1,z:h.M([R*Math.cos(am),0,R*Math.sin(am)])[2]});
+    }
+    list.sort((a,b)=>b.z-a.z).forEach(o=>drawCard(o.i,o.a0,o.a1,ch,h));
+  }
+  /* landing grid */
+  [...gridEl.children].forEach((t,i)=>{
+    if(reduce.matches){t.style.opacity=1;t.style.transform='none';return}
+    const q=seg(p,.5+i*.045,.5+i*.045+.12),e=out(q),f=FROM[i];
+    t.style.opacity=q>0?1:0;
+    t.style.transform=`translate3d(${f[0]*(1-e)}vw,${f[1]*(1-e)}vh,0) rotateX(${f[2]*(1-e)}deg) rotateY(${f[3]*(1-e)}deg) rotateZ(${f[4]*(1-e)}deg) scale(${lerp(f[5],1,e)})`;
+  });
+  rule.style.transform=`scaleX(${reduce.matches?1:ease(seg(p,.52,.74))})`;
+  fill.style.width=(P*100)+'%';
+  beatEl.textContent=reduce.matches?'Reduced motion: static grid':BEATS.find(b=>p<b[0])[1];
+}
+
+let raf=0;
+function onScroll(){
+  const r=track.getBoundingClientRect();P=clamp(-r.top/(r.height-innerHeight));
+  if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw()});
+}
+addEventListener('scroll',onScroll,{passive:true});
+reduce.addEventListener('change',draw);
+
+let playing=0;
+playBtn.addEventListener('click',()=>{
+  if(playing){cancelAnimationFrame(playing);playing=0;playBtn.textContent='Play';return}
+  const top=track.getBoundingClientRect().top+scrollY,span=track.offsetHeight-innerHeight;
+  const start=P>=.999?0:P;let t0=null;playBtn.textContent='Pause';
+  const step=ts=>{if(t0===null)t0=ts;const q=Math.min(1,start+(ts-t0)/14000);
+    scrollTo(0,top+q*span);if(q<1)playing=requestAnimationFrame(step);else{playing=0;playBtn.textContent='Play'}};
+  playing=requestAnimationFrame(step);
+});
+const boot=()=>{buildCards();new ResizeObserver(resize).observe(cv);onScroll()};
+document.fonts?document.fonts.ready.then(boot):boot();
+}
+</script>
+</body>
+</html>

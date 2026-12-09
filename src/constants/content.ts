@@ -215,29 +215,12 @@ export const WORK = {
   /** Labels the card rows while they carry concept art, not project imagery. */
   railNote: "Concept art · project imagery pending",
   /**
-   * Frames that ride the ember ribbon (WorkRibbon): generated ribbon artwork
-   * (scripts/art/pearl-ribbon.html) already used across the site, on light
-   * card grounds, shown — labelled as concept art — until approved project
-   * imagery is supplied. Replace `src` with real project images (and drop the
-   * label) when they exist.
+   * Card label in Selected work (WorkRibbon paints labelled placeholder
+   * concept cards, "Concept 0X / Project pending", from the approved draft).
+   * Replace the painted cards with real project imagery when it exists.
    */
-  /** End-screen tile label until real project titles are supplied. */
   tileNote: "Project pending",
-  frames: [
-    { src: "/images/art/work-featured-ember.webp", tone: "#ffffff" },
-    { src: "/images/art/svc-strategy-ember.webp", tone: "#e6e6e2" },
-    { src: "/images/art/work-2-ember.webp", tone: "#ffffff" },
-    { src: "/images/art/svc-creative-ember.webp", tone: "#dcdcd8" },
-    { src: "/images/art/work-3-ember.webp", tone: "#ffffff" },
-    { src: "/images/art/svc-development-ember.webp", tone: "#e6e6e2" },
-    { src: "/images/art/svc-seo-ember.webp", tone: "#ffffff" },
-  ],
 } as const;
-
-/** The end-screen tile that opens like a window (top-middle of the 3×2
- * grid). The page from the project list to the footer sits on its tone, as if
- * inside that opened window. */
-export const WORK_WINDOW = { index: 1, tone: WORK.frames[1].tone } as const;
 
 /* ------------------------------------------------------------------
    Testimonials (spec §5.9) — genuine, approved quotes only.

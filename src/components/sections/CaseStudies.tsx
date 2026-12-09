@@ -4,7 +4,7 @@ import { Eyebrow } from "@/components/ui/Eyebrow";
 import { SmartLink } from "@/components/ui/SmartLink";
 import { Pending, PlaceholderTag } from "@/components/ui/Placeholder";
 import { ANCHORS, CTA } from "@/constants/site";
-import { WORK, WORK_WINDOW } from "@/constants/content";
+import { WORK } from "@/constants/content";
 import type { CaseStudy } from "@/types/site";
 import { cn } from "@/lib/cn";
 import { WorkRibbon } from "./WorkRibbon";
@@ -15,9 +15,10 @@ const isPlaceholder = (project: CaseStudy) => project.client === null;
 const HEADING_LINES = WORK.heading.match(/[^.]+\.?/g)?.map((l) => l.trim()).filter(Boolean) ?? [WORK.heading];
 
 /**
- * Selected work: the project cards ride an invisible 3D route on scroll over
- * a poster headline, then drop into a 3×2 end screen whose top-middle tile
- * opens like a window (WorkRibbon; desktop pins the stage). All decorative;
+ * Selected work: a train of concept cards runs a fixed 3D spiral on scroll
+ * while the poster headline's lines cross, then the cards land as a 3×2 grid
+ * and slats close over it into the dark theme (WorkRibbon; desktop pins the
+ * stage). All decorative;
  * the numbered list below carries each project's details and case-study
  * action.
  */
@@ -29,24 +30,25 @@ export function CaseStudies() {
       aria-labelledby="work-heading"
       className="overflow-x-clip"
     >
-      <WorkRibbon frames={WORK.frames} tileNote={WORK.tileNote}>
+      <WorkRibbon tileNote={WORK.tileNote}>
         {/* Desktop with motion: the wrappers dissolve (display: contents) and
-            the heading becomes a full-stage poster — its two lines slide in
-            from opposite sides and the card train passes over them. */}
+            the heading becomes a full-stage poster: its two lines cross the
+            stage in opposite directions under the card train. */}
         <div className="container-dw lg:motion-safe:contents">
           <div
             data-reveal
             className="grid grid-cols-1 justify-items-start gap-6 lg:max-w-[44rem] lg:motion-safe:contents"
           >
+            {/* Draft: the kicker sits between the two lines, centred. */}
             <div
               data-work-cap
-              className="lg:motion-safe:absolute lg:motion-safe:top-[calc(var(--header-h)+40px)] lg:motion-safe:left-1/2 lg:motion-safe:-translate-x-1/2"
+              className="lg:motion-safe:absolute lg:motion-safe:top-[calc(31%+clamp(44px,7.4vw,128px)*1.02)] lg:motion-safe:left-1/2 lg:motion-safe:z-[1] lg:motion-safe:-translate-x-1/2"
             >
               <Eyebrow>{WORK.eyebrow}</Eyebrow>
             </div>
             <h2
               id="work-heading"
-              className="text-section max-w-[18ch] text-ink lg:motion-safe:absolute lg:motion-safe:inset-x-0 lg:motion-safe:top-[30%] lg:motion-safe:max-w-none lg:motion-safe:text-[clamp(3rem,7.4vw,8rem)] lg:motion-safe:leading-[0.9] lg:motion-safe:tracking-[-0.045em]"
+              className="text-section max-w-[18ch] text-ink lg:motion-safe:absolute lg:motion-safe:inset-x-0 lg:motion-safe:top-[31%] lg:motion-safe:max-w-none lg:motion-safe:text-center lg:motion-safe:text-[clamp(44px,7.4vw,128px)] lg:motion-safe:leading-[0.9] lg:motion-safe:tracking-[-0.045em]"
             >
               {HEADING_LINES.map((line, i) => (
                 <span key={line}>
@@ -54,9 +56,7 @@ export function CaseStudies() {
                     data-work-line
                     className={cn(
                       "lg:motion-safe:block lg:motion-safe:whitespace-nowrap lg:motion-safe:will-change-transform",
-                      i % 2
-                        ? "lg:motion-safe:mt-[0.35em] lg:motion-safe:pr-[4vw] lg:motion-safe:text-right"
-                        : "lg:motion-safe:pl-[4vw]",
+                      i % 2 && "lg:motion-safe:mt-[0.4em]",
                     )}
                   >
                     {line}
@@ -65,22 +65,16 @@ export function CaseStudies() {
                 </span>
               ))}
             </h2>
-            <div
-              data-work-cap
-              className="lg:motion-safe:absolute lg:motion-safe:bottom-10 lg:motion-safe:left-16"
-            >
+            <div className="lg:motion-safe:absolute lg:motion-safe:bottom-[84px] lg:motion-safe:left-[max(5vw,16px)] lg:motion-safe:z-[4]">
               <PlaceholderTag>{WORK.railNote}</PlaceholderTag>
             </div>
           </div>
         </div>
       </WorkRibbon>
 
-      {/* Desktop: the opened window's surface starts here and runs to the
-          footer (WorkWindow), so what follows reads as inside that window. */}
-      <div
-        className="pt-12 pb-(--section-y) md:pt-16 lg:pt-20 lg:motion-safe:bg-(--window-tone)"
-        style={{ ["--window-tone" as string]: WORK_WINDOW.tone }}
-      >
+      {/* The dark theme starts here, where the slats closed, and runs to the
+          footer (page.tsx). */}
+      <div data-dark-start className="theme-dark pt-12 pb-(--section-y) md:pt-16 lg:pt-20">
         <div className="container-dw">
           {projects.some(isPlaceholder) && (
             <PlaceholderTag className="mb-8">

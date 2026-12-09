@@ -9,7 +9,6 @@ import { Testimonials } from "@/components/sections/Testimonials";
 import { FAQ } from "@/components/sections/FAQ";
 import { ContactSection } from "@/components/sections/ContactSection";
 import { ScrollChoreography } from "@/components/motion/ScrollChoreography";
-import { WorkWindow } from "@/components/motion/WorkWindow";
 import { PageTransition } from "@/components/motion/PageTransition";
 
 export default function Home() {
@@ -22,12 +21,13 @@ export default function Home() {
       <GrowthPhilosophy />
       <ProcessSection />
       <CaseStudies />
-      {/* Inside the window Selected work opens, until the footer. */}
-      <WorkWindow>
+      {/* After Selected work's slat transition the page stays dark through
+          the footer (data-dark-tail also darkens the layout's footer). */}
+      <div className="theme-dark" data-dark-tail>
         <Testimonials />
         <FAQ />
         <ContactSection />
-      </WorkWindow>
+      </div>
       <ScrollChoreography />
     </PageTransition>
   );

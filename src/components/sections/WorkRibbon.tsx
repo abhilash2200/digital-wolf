@@ -1,141 +1,176 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
-import NextImage from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-type Frame = { readonly src: string; readonly tone: string };
+/*
+ * Ported as is from the approved draft scripts/drafts/work-ribbon/understood.html
+ * (reference: trionn.com, "Design in Motion"). One scroll progress p (0–1)
+ * drives everything, with the draft's beats:
+ *   0–0.6    headline lines cross the stage, one each way
+ *   0–0.5    a train of 12 cards slides along a fixed rising spiral (WebGL)
+ *   0–0.5    faint orbit hairlines sweep round (2D canvas, 1×)
+ *   0.44–0.8 six tiles fly in tilted and land as a 3×2 grid; a hairline draws
+ *   0.86–1   seven slats close over the stage, lowest first, into the dark
+ *            theme the rest of the page continues on (.theme-dark)
+ * The draft's own code sets the transforms (no GSAP tweens on these
+ * elements), so they carry no Tailwind translate/scale classes.
+ */
+
 type Vec = [number, number, number];
 
-/**
- * The train's route in 3D (draft: scripts/drafts/work-ribbon/index.html).
- * x and z are in stage widths, y in stage heights (down is +), z > 0 is away
- * from the viewer. In low from the bottom left, up and away on the right,
- * small along the back, round the left towards the viewer, a big near pass
- * by the centre, then out through the top right.
- */
-const ROUTE: Vec[] = [
-  [-0.62, 0.8, 0.15],
-  [-0.32, 0.44, 0.05],
-  [-0.02, 0.27, 0.16],
-  [0.3, 0.14, 0.36],
-  [0.44, -0.04, 0.76],
-  [0.16, -0.22, 1.3],
-  [-0.34, -0.18, 1.12],
-  [-0.46, -0.01, 0.46],
-  [-0.2, 0.04, -0.16],
-  [0.1, -0.14, 0.04],
-  [0.34, -0.44, 0.34],
-  [0.5, -0.86, 0.6],
-  [0.6, -1.35, 0.8],
-];
-
-/** Card bitmaps (4:3). */
-const CARD_W = 800;
-const CARD_H = 600;
-const CARD_R = 28;
-/** Slices per card along the path. */
-const SLICES = 26;
-/** Tilt of each end-screen tile as it drops (radians, from the draft). */
-const DROP_TILT = [-0.22, 0.15, -0.1, 0.19, -0.16, 0.12];
-
+const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const seg = (p: number, a: number, b: number) => clamp((p - a) / (b - a));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
+const out = (t: number) => 1 - (1 - t) ** 3;
 
-function cardCanvas() {
+/* ---------- placeholder concept cards (landscape, labelled) ---------- */
+const BW = 640;
+const BH = 456;
+const SCALE = 2; // drawn at 2× so near cards stay sharp
+const CW = BW * SCALE;
+const CH = BH * SCALE;
+const NCARDS = 12;
+const CARD_BG = [
+  "#111111", "#F2F1EC", "#FF5A1F", "#E4E2DC", "#1d1d20", "#FFFFFF",
+  "#2b2b2e", "#EAEAE7", "#FF5A1F", "#F8F8F6", "#1d1d20", "#E4E2DC",
+] as const;
+const isDark = (c: string) => ["#111111", "#1d1d20", "#2b2b2e"].includes(c);
+
+function paintCard(k: number, label: string, font: string) {
   const c = document.createElement("canvas");
-  c.width = CARD_W;
-  c.height = CARD_H;
-  return c;
-}
-
-/** A card's silhouette filled with one colour (its back, or its shade). */
-function silhouette(fill: string) {
-  const c = cardCanvas();
-  const g = c.getContext("2d");
-  if (g) {
-    g.beginPath();
-    g.roundRect(0, 0, CARD_W, CARD_H, CARD_R);
-    g.fillStyle = fill;
-    g.fill();
-  }
-  return c;
-}
-
-/** Front of a card: the frame's image cover-fitted on its tone, hairline edge. */
-function renderCard(frame: Frame, img: HTMLImageElement | null) {
-  const c = cardCanvas();
+  c.width = CW;
+  c.height = CH;
   const g = c.getContext("2d");
   if (!g) return c;
+  g.scale(SCALE, SCALE);
+  const bg = CARD_BG[k];
+  const ink = isDark(bg) ? "#F8F8F6" : "#111111";
+  const acc = bg === "#FF5A1F" ? "#111111" : "#FF5A1F";
   g.beginPath();
-  g.roundRect(1.5, 1.5, CARD_W - 3, CARD_H - 3, CARD_R);
+  g.roundRect(0, 0, BW, BH, 8);
   g.save();
   g.clip();
-  g.fillStyle = frame.tone;
-  g.fillRect(0, 0, CARD_W, CARD_H);
-  if (img?.naturalWidth) {
-    const s = Math.max(CARD_W / img.naturalWidth, CARD_H / img.naturalHeight);
-    const iw = img.naturalWidth * s;
-    const ih = img.naturalHeight * s;
-    g.drawImage(img, (CARD_W - iw) / 2, (CARD_H - ih) / 2, iw, ih);
+  g.fillStyle = bg;
+  g.fillRect(0, 0, BW, BH);
+  g.lineCap = "round";
+  switch (k % 5) {
+    case 0:
+      g.fillStyle = acc;
+      g.beginPath();
+      g.arc(430, 200, 120, 0, 7);
+      g.fill();
+      g.fillStyle = ink;
+      g.beginPath();
+      g.arc(470, 190, 62, 0, 7);
+      g.fill();
+      break;
+    case 1:
+      for (let i = 0; i < 9; i++) {
+        g.fillStyle = i % 3 === 1 ? acc : ink;
+        g.fillRect(300 + i * 30, 70, 14, 260);
+      }
+      break;
+    case 2:
+      g.strokeStyle = ink;
+      g.lineWidth = 40;
+      g.beginPath();
+      g.moveTo(-20, 300);
+      g.bezierCurveTo(180, 40, 380, 420, 660, 120);
+      g.stroke();
+      g.strokeStyle = acc;
+      g.beginPath();
+      g.moveTo(-20, 360);
+      g.bezierCurveTo(180, 100, 380, 480, 660, 180);
+      g.stroke();
+      break;
+    case 3:
+      g.strokeStyle = ink;
+      g.lineWidth = 3;
+      for (let r = 0; r < 9; r++) {
+        g.beginPath();
+        g.ellipse(420, 200, 30 + r * 22, 18 + r * 13, -0.35, 0, 7);
+        g.stroke();
+      }
+      g.fillStyle = acc;
+      g.beginPath();
+      g.arc(420, 200, 22, 0, 7);
+      g.fill();
+      break;
+    default:
+      g.fillStyle = ink;
+      g.font = `600 190px ${font}`;
+      g.textBaseline = "alphabetic";
+      g.fillText(String(k + 1).padStart(2, "0"), 250, 300);
+      g.fillStyle = acc;
+      g.fillRect(250, 326, 300, 10);
   }
+  g.fillStyle = ink;
+  g.font = `500 30px ${font}`;
+  g.textBaseline = "top";
+  g.fillText(`Concept ${String(k + 1).padStart(2, "0")}`, 34, 34);
+  g.globalAlpha = 0.62;
+  g.font = `400 20px ${font}`;
+  g.fillText(label, 34, 74);
+  g.globalAlpha = 1;
   g.restore();
-  g.lineWidth = 3;
-  g.strokeStyle = "rgba(17,17,17,0.12)";
-  g.stroke();
+  if (!isDark(bg) && bg !== "#FF5A1F") {
+    g.lineWidth = 1.5;
+    g.strokeStyle = "rgba(17,17,17,.1)";
+    g.stroke();
+  }
   return c;
 }
 
-type Route = {
-  w: number;
-  h: number;
-  /** Focal length (px): mild perspective. */
-  f: number;
-  pts: Vec[];
-  acc: number[];
-  length: number;
-  /** Card width along the path (px, at depth 0). */
-  cw: number;
-  gap: number;
-};
+/* ---------- the path: a fixed rising spiral ----------
+   The camera and the path never move; only the cards slide along it, like a
+   conveyor. About one and a half turns: in low from the bottom left heading
+   away, along the back to the right, round the right edge toward the viewer,
+   big along the front to the left, round the left edge away, along the back
+   again (higher), then up and out top right. x and z in stage widths, y in
+   stage heights (down is +), z > 0 away. One formula, so no joins to kink. */
+const NCARDS_TRAIN = 12;
+const GAPW = 0.006;
+const RX = 0.4;
+const RZ = 0.43;
+const ZC = 0.1;
+const FOCAL = 0.9;
+const PHI_START = -0.15 * Math.PI;
+const PHI_END = 3 * Math.PI;
+const PHI_IN = 0.5 * Math.PI; // before: drops away below
+const PHI_OUT = 2.4 * Math.PI; // after: climbs off the top
 
-/** Catmull-Rom through the route, sampled densely, with arc lengths. */
-function buildRoute(w: number, h: number): Route {
-  const p = ROUTE.map(([x, y, z]) => [x * w, y * h, z * w] as Vec);
+type Path = { W: number; H: number; F: number; pts: Vec[]; acc: number[]; L: number };
+
+function spiral(W: number, H: number, phi: number, k = 1, ends = true): Vec {
+  const x = -RX * k * Math.cos(phi);
+  const z = ZC + RZ * k * Math.sin(phi);
+  const drop = ends ? Math.max(0, (PHI_IN - phi) / Math.PI) : 0;
+  const climb = ends ? Math.max(0, (phi - PHI_OUT) / Math.PI) : 0;
+  const y =
+    0.32 - (0.35 * (phi - 0.5 * Math.PI)) / Math.PI + 0.07 * (x / RX) + 0.9 * drop * drop - 1.4 * climb * climb;
+  return [x * W, y * H, z * W];
+}
+
+function buildPath(W: number, H: number): Path {
   const pts: Vec[] = [];
-  for (let i = 0; i < p.length - 1; i++) {
-    const p0 = p[Math.max(0, i - 1)];
-    const p1 = p[i];
-    const p2 = p[i + 1];
-    const p3 = p[Math.min(p.length - 1, i + 2)];
-    for (let s = 0; s < 40; s++) {
-      const t = s / 40;
-      const t2 = t * t;
-      const t3 = t2 * t;
-      const at = (d: number) =>
-        0.5 *
-        (2 * p1[d] +
-          (-p0[d] + p2[d]) * t +
-          (2 * p0[d] - 5 * p1[d] + 4 * p2[d] - p3[d]) * t2 +
-          (-p0[d] + 3 * p1[d] - 3 * p2[d] + p3[d]) * t3);
-      pts.push([at(0), at(1), at(2)]);
-    }
-  }
-  pts.push(p[p.length - 1]);
+  const N = 900;
+  for (let i = 0; i <= N; i++) pts.push(spiral(W, H, lerp(PHI_START, PHI_END, i / N)));
   const acc = [0];
   for (let i = 1; i < pts.length; i++) {
     const a = pts[i];
     const b = pts[i - 1];
     acc.push(acc[i - 1] + Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]));
   }
-  // Narrow (portrait) boxes get relatively bigger cards so they still read.
-  const cw = (w / h > 1.15 ? 0.22 : 0.4) * w;
-  return { w, h, f: 1.15 * w, pts, acc, length: acc[acc.length - 1], cw, gap: 0.055 * cw };
+  return { W, H, F: FOCAL * W, pts, acc, L: acc[acc.length - 1] };
 }
 
-/** Point, unit tangent and in-plane "up" at arc length s. */
-function sample(r: Route, s: number) {
-  const { acc, pts } = r;
+/** Point and upright "up" (world up made perpendicular to the tangent) at arc length s. */
+function at(path: Path, s: number) {
+  const { acc, pts } = path;
+  s = clamp(s, 0, path.L);
   let lo = 0;
   let hi = acc.length - 1;
   while (hi - lo > 1) {
@@ -143,218 +178,358 @@ function sample(r: Route, s: number) {
     if (acc[m] < s) lo = m;
     else hi = m;
   }
+  const t = (s - acc[lo]) / (acc[hi] - acc[lo] || 1);
   const a = pts[lo];
   const b = pts[hi];
-  const t = (s - acc[lo]) / (acc[hi] - acc[lo] || 1);
   const p: Vec = [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
-  const tl = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) || 1;
-  const T: Vec = [(b[0] - a[0]) / tl, (b[1] - a[1]) / tl, (b[2] - a[2]) / tl];
-  // Screen-up (−y) with the tangent component removed: cards stay upright.
-  const dot = -T[1];
-  const u: Vec = [-dot * T[0], -1 - dot * T[1], -dot * T[2]];
-  const ul = Math.hypot(u[0], u[1], u[2]) || 1;
-  return { p, T, U: [u[0] / ul, u[1] / ul, u[2] / ul] as Vec };
+  let tx = b[0] - a[0];
+  let ty = b[1] - a[1];
+  let tz = b[2] - a[2];
+  const tl = Math.hypot(tx, ty, tz) || 1;
+  tx /= tl;
+  ty /= tl;
+  tz /= tl;
+  const ux = ty * tx;
+  const uy = -1 + ty * ty;
+  const uz = ty * tz;
+  const ul = Math.hypot(ux, uy, uz) || 1;
+  return { p, u: [ux / ul, uy / ul, uz / ul] as Vec };
 }
 
-const project = (r: Route, [x, y, z]: Vec) => {
-  const k = r.f / (r.f + z);
-  return [r.w / 2 + x * k, r.h / 2 + y * k] as const;
+const proj = (path: Path, v: Vec) => {
+  const s = path.F / (path.F + v[2]);
+  return [path.W / 2 + v[0] * s, path.H / 2 + v[1] * s] as const;
 };
 
-/** Offset of an element within the stage (layout box, ignores transforms). */
-function offsetIn(el: HTMLElement, stage: HTMLElement) {
-  let x = 0;
-  let y = 0;
-  let node: HTMLElement | null = el;
-  while (node && node !== stage) {
-    x += node.offsetLeft;
-    y += node.offsetTop;
-    node = node.offsetParent as HTMLElement | null;
+/* ---------- WebGL card renderer ----------
+   Each card is a strip of SL segments laid along the path in 3D; the vertex
+   shader does the same perspective as proj(), so the curve matches exactly.
+   Mipmapped, anisotropic textures; depth test; MSAA off (it cost ~8ms/frame). */
+const SL = 32;
+/** Most device pixels the card canvas may hold (≈1440×900 at 1.75×). */
+const GL_PIXELS = 4_000_000;
+const VS = `attribute vec3 aPos;attribute vec2 aUv;uniform vec3 uView;varying vec2 vUv;
+void main(){float w=uView.x+aPos.z;vUv=aUv;
+gl_Position=vec4(aPos.x*uView.x/uView.y,-aPos.y*uView.x/uView.z,(w/(2.0*uView.x)-1.0)*w,w);}`;
+const FS = `precision mediump float;uniform sampler2D uTex;varying vec2 vUv;
+void main(){vec4 c=texture2D(uTex,vUv);if(c.a<0.02)discard;gl_FragColor=c;}`;
+
+type GLState = {
+  gl: WebGL2RenderingContext;
+  prog: WebGLProgram;
+  buf: WebGLBuffer;
+  pos: number;
+  uv: number;
+  view: WebGLUniformLocation | null;
+  tex: WebGLTexture[];
+  vbuf: Float32Array;
+};
+
+function glInit(gl: WebGL2RenderingContext, cards: HTMLCanvasElement[]): GLState | null {
+  const sh = (type: number, src: string) => {
+    const s = gl.createShader(type);
+    if (!s) return null;
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    return s;
+  };
+  const vs = sh(gl.VERTEX_SHADER, VS);
+  const fs = sh(gl.FRAGMENT_SHADER, FS);
+  const prog = gl.createProgram();
+  const buf = gl.createBuffer();
+  const idxBuf = gl.createBuffer();
+  if (!vs || !fs || !prog || !buf || !idxBuf) return null;
+  gl.attachShader(prog, vs);
+  gl.attachShader(prog, fs);
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
+  const idx: number[] = [];
+  for (let j = 0; j < SL; j++) {
+    const a = j * 2;
+    idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
   }
-  return { left: x, top: y, width: el.offsetWidth, height: el.offsetHeight };
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idxBuf);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
+  const aniso = gl.getExtension("EXT_texture_filter_anisotropic");
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+  const tex: WebGLTexture[] = [];
+  for (const c of cards) {
+    const t = gl.createTexture();
+    if (!t) return null;
+    gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 8);
+    tex.push(t);
+  }
+  return {
+    gl,
+    prog,
+    buf,
+    pos: gl.getAttribLocation(prog, "aPos"),
+    uv: gl.getAttribLocation(prog, "aUv"),
+    view: gl.getUniformLocation(prog, "uView"),
+    tex,
+    vbuf: new Float32Array((SL + 1) * 2 * 5),
+  };
 }
 
+/** list: cards sorted far to near; cw/ch card size in px. */
+function glRender(st: GLState, path: Path, list: { i: number; s0: number }[], cw: number, ch: number) {
+  const { gl, vbuf } = st;
+  gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
+  gl.clearColor(0, 0, 0, 0);
+  gl.clearDepth(1);
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  if (!list.length) return;
+  gl.useProgram(st.prog);
+  gl.uniform3f(st.view, path.F, path.W / 2, path.H / 2);
+  gl.enable(gl.DEPTH_TEST);
+  gl.depthFunc(gl.LEQUAL);
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  gl.bindBuffer(gl.ARRAY_BUFFER, st.buf);
+  gl.enableVertexAttribArray(st.pos);
+  gl.enableVertexAttribArray(st.uv);
+  const hh = ch / 2;
+  for (const o of list) {
+    // Art always reads left-to-right on screen.
+    const flip = proj(path, at(path, o.s0 + cw).p)[0] < proj(path, at(path, o.s0).p)[0];
+    for (let j = 0; j <= SL; j++) {
+      const A = at(path, o.s0 + (cw * j) / SL);
+      const u = flip ? 1 - j / SL : j / SL;
+      const k = j * 10;
+      vbuf[k] = A.p[0] + A.u[0] * hh;
+      vbuf[k + 1] = A.p[1] + A.u[1] * hh;
+      vbuf[k + 2] = A.p[2] + A.u[2] * hh;
+      vbuf[k + 3] = u;
+      vbuf[k + 4] = 0;
+      vbuf[k + 5] = A.p[0] - A.u[0] * hh;
+      vbuf[k + 6] = A.p[1] - A.u[1] * hh;
+      vbuf[k + 7] = A.p[2] - A.u[2] * hh;
+      vbuf[k + 8] = u;
+      vbuf[k + 9] = 1;
+    }
+    gl.bufferData(gl.ARRAY_BUFFER, vbuf, gl.DYNAMIC_DRAW);
+    gl.vertexAttribPointer(st.pos, 3, gl.FLOAT, false, 20, 0);
+    gl.vertexAttribPointer(st.uv, 2, gl.FLOAT, false, 20, 12);
+    gl.bindTexture(gl.TEXTURE_2D, st.tex[o.i % NCARDS]);
+    gl.drawElements(gl.TRIANGLES, SL * 6, gl.UNSIGNED_SHORT, 0);
+  }
+}
+
+/** Where each tile comes from: top row from above, bottom row from below,
+ *  the last from the bottom-right corner. [x vw, y vh, rotX, rotY, rotZ, scale] */
+const FROM = [
+  [-6, -80, 58, -18, -9, 1.35],
+  [0, -85, 62, 8, 5, 1.3],
+  [14, -80, 55, 24, 10, 1.35],
+  [-14, 85, -55, -20, 8, 1.35],
+  [0, 90, -60, 6, -5, 1.3],
+  [40, 80, -40, 34, -12, 1.5],
+];
+
+/** Slats in the closing theme transition. */
+const BLINDS = 7;
+
+/** The header follows the page into the dark theme (globals.css). */
+const setHeaderDark = (on: boolean) => document.documentElement.classList.toggle("header-on-dark", on);
+
 /**
- * Selected work stage: the project cards travel on scroll as one bent train
- * along an invisible 3D route, in perspective: in low from the bottom left,
- * up and away on the right, round the back and the left, a big near pass by
- * the centre, out through the top right. Cards stay upright, bend with the
- * curve, darken as they turn and show a plain back when facing away; they
- * are painted far to near.
- *
- * Desktop (≥1024px, motion allowed): the poster headline's two lines
- * ([data-work-line], slices of the approved heading) slide in from opposite
- * sides as the section arrives; the stage then pins and scrubs: the train
- * runs over the type while the lines drift apart and fade, six tiles drop in
- * tilted and settle into a 3×2 end screen, a hairline draws between the rows,
- * and the top-middle tile opens like a window to fill the screen. Below
- * desktop the train scrubs as the box passes (no pin) and the tiles pop in
- * once. Reduced motion: no scroll link — desktop shows heading and grid;
- * below desktop the train rests mid-route above the grid. Canvas, tiles and
- * window are decorative (aria-hidden); the project list carries the content.
+ * Selected work stage. Desktop (≥1024px, motion allowed): pinned for 520% of
+ * the viewport (the draft's 620vh track minus its sticky screen), everything
+ * driven by one scrubbed progress, as listed above. Below desktop: no pin;
+ * the train scrubs through its box as it passes, tiles pop in once, no slats.
+ * Reduced motion: desktop shows heading and grid only; below desktop the
+ * train rests mid-run. Canvases, tiles and slats are decorative
+ * (aria-hidden); the numbered project list carries the content.
  */
-export function WorkRibbon({
-  frames,
-  tileNote,
-  children,
-}: {
-  frames: readonly Frame[];
-  /** Label on each end-screen tile until real project titles exist. */
-  tileNote: string;
-  children: ReactNode;
-}) {
+export function WorkRibbon({ tileNote, children }: { tileNote: string; children: ReactNode }) {
   const stageRef = useRef<HTMLDivElement>(null);
-  const gridRef = useRef<HTMLDivElement>(null);
   const headRef = useRef<HTMLDivElement>(null);
-  const windowRef = useRef<HTMLDivElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const orbitRef = useRef<HTMLCanvasElement>(null);
+  const glRef = useRef<HTMLCanvasElement>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
+  const ruleRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const stage = stageRef.current;
-    const box = boxRef.current;
-    const canvas = canvasRef.current;
-    const grid = gridRef.current;
     const head = headRef.current;
-    const win = windowRef.current;
-    const ctx = canvas?.getContext("2d");
-    if (!stage || !box || !canvas || !grid || !head || !win || !ctx) return;
+    const box = boxRef.current;
+    const orbitCv = orbitRef.current;
+    const glCv = glRef.current;
+    const grid = gridRef.current;
+    const rule = ruleRef.current;
+    const ctx = orbitCv?.getContext("2d");
+    if (!stage || !head || !box || !orbitCv || !glCv || !grid || !rule || !ctx) return;
     const tiles = gsap.utils.toArray<HTMLElement>("[data-end-tile]", grid);
-    const rule = grid.querySelector<HTMLElement>("[data-work-rule]");
     const lines = gsap.utils.toArray<HTMLElement>("[data-work-line]", head);
-    const captions = gsap.utils.toArray<HTMLElement>("[data-work-cap]", head);
+    const caps = gsap.utils.toArray<HTMLElement>("[data-work-cap]", head);
+    const slats = gsap.utils.toArray<HTMLElement>("[data-work-blind]", stage);
 
     gsap.registerPlugin(ScrollTrigger);
 
-    let dpr = 1;
-    let route: Route | null = null;
-    const back = silhouette("#d8d8d3");
-    const shadow = silhouette("#111111");
-    let cards = frames.map((f) => renderCard(f, null));
-    const state = { head: 0 }; // px along the route: the front of the train
-    let still = false; // reduced motion: resting composition
+    let path: Path | null = null;
+    let glState: GLState | null = null;
+    let disposed = false;
+    const gl = glCv.getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: false });
+    const state = { p: 0 };
+    let mode: "desktop" | "mobile" | "still" = "mobile";
     let frame = 0;
 
-    const stripLength = () => (route ? frames.length * (route.cw + route.gap) : 0);
-    /** Head travel: from entering until the last card has left. */
-    const headEnd = () => (route ? route.length + stripLength() : 1);
+    // Paint the cards once the site font is ready, then upload them.
+    let cards: HTMLCanvasElement[] = [];
+    const boot = () => {
+      if (disposed) return;
+      const font = getComputedStyle(document.body).fontFamily;
+      cards = Array.from({ length: NCARDS }, (_, k) => paintCard(k, tileNote, font));
+      tiles.forEach((t, i) => {
+        const c = t.querySelector("canvas");
+        const g = c?.getContext("2d");
+        if (c && g && cards[i]) {
+          c.width = CW;
+          c.height = CH;
+          g.drawImage(cards[i], 0, 0);
+        }
+      });
+      if (gl) glState = glInit(gl, cards);
+      schedule();
+    };
+    document.fonts.ready.then(boot);
 
-    /** One card laid along the route from arc length s0, slice by slice. */
-    const drawCard = (r: Route, img: HTMLCanvasElement, s0: number) => {
-      const { cw } = r;
-      const ch = cw * 0.75;
-      const hh = ch / 2;
-      const sw = cw / SLICES;
-      const unit = CARD_W / SLICES;
-      for (let j = 0; j < SLICES; j++) {
-        const a = s0 + j * sw;
-        // Slices overlap their neighbour so the bend shows no seams.
-        const len = Math.min(sw * 1.6, cw - j * sw);
-        if (a < 0 || a + len > r.length) continue;
-        const A = sample(r, a);
-        const B = sample(r, a + len);
-        const off = (q: ReturnType<typeof sample>, k: number): Vec => [
-          q.p[0] + q.U[0] * k,
-          q.p[1] + q.U[1] * k,
-          q.p[2] + q.U[2] * k,
-        ];
-        const tl = project(r, off(A, hh));
-        const bl = project(r, off(A, -hh));
-        const tr = project(r, off(B, hh));
-        const sx = j * unit;
-        const sp = (len / cw) * CARD_W;
-        ctx.setTransform(
-          (dpr * (tr[0] - tl[0])) / sp,
-          (dpr * (tr[1] - tl[1])) / sp,
-          (dpr * (bl[0] - tl[0])) / CARD_H,
-          (dpr * (bl[1] - tl[1])) / CARD_H,
-          dpr * tl[0],
-          dpr * tl[1],
-        );
-        // Facing: card normal against the view ray (camera at z = −f); the
-        // printed side faces the viewer when they oppose.
-        const { T, U, p } = A;
-        const n: Vec = [T[1] * U[2] - T[2] * U[1], T[2] * U[0] - T[0] * U[2], T[0] * U[1] - T[1] * U[0]];
-        const v: Vec = [p[0], p[1], p[2] + r.f];
-        const cos = (n[0] * v[0] + n[1] * v[1] + n[2] * v[2]) / (Math.hypot(v[0], v[1], v[2]) || 1);
-        ctx.drawImage(cos < 0 ? img : back, sx, 0, sp, CARD_H, 0, 0, sp, CARD_H);
-        // Darker as the card turns edge-on. Covers the whole slice: the next
-        // slice repaints the overlap, so the shade never doubles or gaps.
-        const shade = 0.3 * (1 - Math.abs(cos));
-        if (shade > 0.01) {
-          ctx.globalAlpha = shade;
-          ctx.drawImage(shadow, sx, 0, sp, CARD_H, 0, 0, sp, CARD_H);
-          ctx.globalAlpha = 1;
+    const onLost = (e: Event) => {
+      e.preventDefault();
+      glState = null;
+    };
+    const onRestored = () => {
+      if (gl && cards.length) glState = glInit(gl, cards);
+      schedule();
+    };
+    glCv.addEventListener("webglcontextlost", onLost);
+    glCv.addEventListener("webglcontextrestored", onRestored);
+
+    /** Faint orbit hairlines: partial loops just outside the spiral, sweeping round. */
+    const orbit = (r: Path, p: number, alpha: number) => {
+      orbitCv.style.visibility = alpha > 0 ? "visible" : "hidden";
+      if (alpha <= 0) return;
+      ctx.lineWidth = 1;
+      for (const [k, ph] of [
+        [1.12, 0.6],
+        [1.28, 1.7],
+      ]) {
+        const start = ph + p * 3 * Math.PI;
+        const span = 1.1 * Math.PI;
+        const steps = 90;
+        for (let i = 0; i < steps; i++) {
+          const u = i / steps;
+          const f = Math.sin(u * Math.PI);
+          const a = start + span * u;
+          const A = proj(r, spiral(r.W, r.H, a, k, false));
+          const B = proj(r, spiral(r.W, r.H, a + span / steps, k, false));
+          ctx.strokeStyle = `rgba(17,17,17,${0.2 * f * alpha})`;
+          ctx.beginPath();
+          ctx.moveTo(A[0], A[1]);
+          ctx.lineTo(B[0], B[1]);
+          ctx.stroke();
         }
       }
     };
 
     const draw = () => {
       frame = 0;
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      const r = route;
+      const r = path;
       if (!r) return;
-      const head = still ? headEnd() * 0.55 : state.head;
-      if (head <= 0 || head >= headEnd()) return;
-      const pitch = r.cw + r.gap;
-      // Far cards first, so near ones pass over them.
-      cards
-        .map((img, i) => {
-          const s0 = head - i * pitch - r.cw;
-          return { img, s0, z: sample(r, Math.min(r.length, Math.max(0, s0 + r.cw / 2))).p[2] };
-        })
-        .filter((c) => c.s0 + r.cw > 0 && c.s0 < r.length)
-        .sort((a, b) => b.z - a.z)
-        .forEach((c) => drawCard(r, c.img, c.s0));
+      const p = mode === "still" ? 0.275 : state.p;
       ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, orbitCv.width, orbitCv.height);
+      orbit(r, p, seg(p, 0, 0.06) * (1 - seg(p, 0.42, 0.5)));
+
+      // The train: cards sliding along the fixed spiral, far to near.
+      const cw = (r.W / r.H > 1.15 ? 0.2 : 0.38) * r.W; // portrait boxes: bigger cards
+      const ch = (cw * CH) / CW;
+      const gap = GAPW * r.W;
+      const len = NCARDS_TRAIN * (cw + gap);
+      const headS = lerp(0, r.L + len, seg(p, 0, 0.5));
+      const list: { i: number; s0: number; z: number }[] = [];
+      if (p < 0.5) {
+        for (let i = 0; i < NCARDS_TRAIN; i++) {
+          const s0 = headS - i * (cw + gap) - cw;
+          if (s0 + cw > 0 && s0 < r.L) list.push({ i, s0, z: at(r, s0 + cw / 2).p[2] });
+        }
+        list.sort((a, b) => b.z - a.z);
+      }
+      if (glState) glRender(glState, r, list, cw, ch);
+
+      if (mode !== "desktop") return;
+      const vw = window.innerWidth / 100;
+      // Headline: one continuous pass each way, crossing over.
+      const hx = seg(p, 0, 0.6);
+      const [first, second] = lines;
+      if (first) first.style.transform = `translateX(${lerp(-95, 95, hx) * vw}px)`;
+      if (second) second.style.transform = `translateX(${lerp(95, -95, hx) * vw}px)`;
+      caps.forEach((c) => (c.style.opacity = String(1 - seg(p, 0.46, 0.54))));
+      // Landing grid.
+      tiles.forEach((t, i) => {
+        const q = seg(p, 0.44 + i * 0.045, 0.44 + i * 0.045 + 0.12);
+        const e = out(q);
+        const f = FROM[i] ?? FROM[0];
+        t.style.opacity = q > 0 ? "1" : "0";
+        t.style.transform = `translate3d(${f[0] * (1 - e)}vw,${f[1] * (1 - e)}vh,0) rotateX(${f[2] * (1 - e)}deg) rotateY(${f[3] * (1 - e)}deg) rotateZ(${f[4] * (1 - e)}deg) scale(${lerp(f[5], 1, e)})`;
+      });
+      rule.style.transform = `scaleX(${ease(seg(p, 0.46, 0.68))})`;
+      // Slats: slat i (0 = top) fills from its top edge down; the lowest first.
+      const q = seg(p, 0.86, 1);
+      const n = slats.length;
+      const stag = 0.45;
+      const fillOf = (i: number) => ease(clamp(q * (1 + (n - 1) * stag) - (n - 1 - i) * stag));
+      slats.forEach((el, i) => (el.style.transform = `scaleY(${fillOf(i)})`));
+      // The header turns dark once the top slat is half across it.
+      setHeaderDark(fillOf(0) > 0.5);
     };
 
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(draw);
     };
 
+    /** The hairline sits in the gap between the grid's rows. */
+    const placeRule = () => {
+      const t = tiles[0];
+      const inner = grid.firstElementChild;
+      if (!t || !inner) return;
+      const g = grid.getBoundingClientRect();
+      const gap = parseFloat(getComputedStyle(inner).rowGap) || 0;
+      rule.style.top = `${g.top - stage.getBoundingClientRect().top + t.offsetHeight + gap / 2}px`;
+    };
+
     const resize = () => {
-      const { width, height } = box.getBoundingClientRect();
-      if (!width || !height) return;
-      dpr = Math.min(2, window.devicePixelRatio || 1);
-      canvas.width = Math.round(width * dpr);
-      canvas.height = Math.round(height * dpr);
-      route = buildRoute(width, height);
+      const W = box.clientWidth;
+      const H = box.clientHeight;
+      if (!W || !H) return;
+      // Pixel budget for the card layer: fill rate, not JS, is the cost
+      // (measured: a 9M px canvas held scrolling near 30fps).
+      const dpr = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(GL_PIXELS / (W * H)));
+      orbitCv.width = Math.round(W); // hairlines at 1×: faint lines, half the cost
+      orbitCv.height = Math.round(H);
+      glCv.width = Math.round(W * dpr);
+      glCv.height = Math.round(H * dpr);
+      path = buildPath(W, H);
+      if (mode === "desktop") placeRule();
       schedule();
     };
-
-    // Load the frame images only as the section approaches.
-    let loading = false;
-    const load = () => {
-      if (loading) return;
-      loading = true;
-      frames.forEach((f, i) => {
-        const img = new Image();
-        img.decoding = "async";
-        img.onload = () => {
-          cards = cards.map((c, k) => (k === i ? renderCard(f, img) : c));
-          schedule();
-        };
-        img.src = f.src;
-      });
-    };
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          load();
-          io.disconnect();
-        }
-      },
-      { rootMargin: "150% 0px" },
-    );
-    io.observe(box);
-
     const ro = new ResizeObserver(resize);
     ro.observe(box);
     resize();
 
-    const vw = (n: number) => () => (window.innerWidth / 100) * n;
+    const clearInline = () => {
+      [...lines, ...tiles, ...slats].forEach((el) => (el.style.transform = ""));
+      rule.style.transform = "scaleX(0)";
+      [...caps, ...tiles].forEach((el) => (el.style.opacity = ""));
+    };
 
     const mm = gsap.matchMedia();
     mm.add(
@@ -366,142 +541,52 @@ export function WorkRibbon({
       (context) => {
         const { desktop, reduce } = context.conditions as { desktop: boolean; reduce: boolean };
         if (reduce) {
-          still = true;
+          mode = "still";
           schedule();
-          return () => {
-            still = false;
-          };
+          return;
         }
-        state.head = 0;
-
+        state.p = 0;
         if (desktop) {
-          // The headline's lines slide in from opposite sides as the section
-          // scrolls up to the pin.
-          const [first, second] = lines;
-          const entry = gsap.timeline({
-            scrollTrigger: {
-              trigger: stage,
-              start: "top bottom",
-              end: "top top",
-              scrub: 0.6,
-              refreshPriority: 1,
-              invalidateOnRefresh: true,
-            },
-          });
-          if (first) entry.fromTo(first, { x: vw(-74) }, { x: 0, ease: "power2.out" }, 0);
-          if (second) entry.fromTo(second, { x: vw(74) }, { x: 0, ease: "power2.out" }, 0);
-
-          // One pinned, scrubbed sequence (positions follow the draft's
-          // beats); reverses on scroll up.
-          const tl = gsap.timeline({
+          mode = "desktop";
+          resize();
+          const tween = gsap.to(state, {
+            p: 1,
+            ease: "none",
+            onUpdate: schedule,
             scrollTrigger: {
               trigger: stage,
               start: "top top",
-              end: "+=700%",
+              end: "+=520%",
               pin: true,
-              scrub: 0.8,
+              scrub: true,
               anticipatePin: 1,
               // After the Problems pin (2), before plain triggers further down (0).
               refreshPriority: 1,
               invalidateOnRefresh: true,
+              onRefresh: placeRule,
             },
           });
-          // The train runs the route.
-          tl.fromTo(state, { head: 0 }, { head: () => headEnd(), ease: "none", duration: 0.6, onUpdate: schedule }, 0);
-          // Meanwhile the headline lines drift apart and off, then fade.
-          if (first) tl.fromTo(first, { x: 0 }, { x: vw(110), ease: "power2.inOut", duration: 0.5, immediateRender: false }, 0.06);
-          if (second) tl.fromTo(second, { x: 0 }, { x: vw(-110), ease: "power2.inOut", duration: 0.5, immediateRender: false }, 0.06);
-          tl.to(lines, { opacity: 0, ease: "none", duration: 0.09 }, 0.51);
-          tl.to(captions, { opacity: 0, ease: "none", duration: 0.1 }, 0.46);
-
-          // End screen: the tiles fall from above, tilted, one after another,
-          // and settle flat into the grid.
-          tiles.forEach((tile, i) => {
-            const row = Math.floor(i / 3);
-            const col = i % 3;
-            const at = 0.58 + i * 0.035;
-            tl.set(tile, { opacity: 1 }, at);
-            tl.fromTo(
-              tile,
-              { y: () => -(offsetIn(tile, stage).top + tile.offsetHeight * (1.4 + row)) },
-              { y: 0, ease: "back.out(1.5)", duration: 0.12, immediateRender: false },
-              at,
-            );
-            tl.fromTo(
-              tile,
-              { x: () => (col - 1) * tile.offsetWidth * 0.25, rotation: (DROP_TILT[i] ?? 0) * (180 / Math.PI), scale: 0.86 },
-              { x: 0, rotation: 0, scale: 1, ease: "power2.inOut", duration: 0.12, immediateRender: false },
-              at,
-            );
-          });
-          // A hairline draws between the rows, then a short hold.
-          if (rule) tl.fromTo(rule, { scaleX: 0 }, { scaleX: 1, ease: "power2.inOut", duration: 0.08 }, 0.82);
-          tl.to({}, { duration: 0.06 }, 0.9);
-
-          // Window opening: the top-middle tile grows from its place to fill
-          // the screen; the rest fall back. A stand-in window takes over from
-          // the tile at its exact layout rect (read on every refresh).
-          const source = tiles[1];
-          if (source) {
-            const rect = () => offsetIn(source, stage);
-            const at = tl.duration();
-            tl.set(win, { opacity: 1 }, at);
-            tl.set(source, { opacity: 0 }, at);
-            tl.fromTo(
-              win,
-              {
-                left: () => rect().left,
-                top: () => rect().top,
-                width: () => rect().width,
-                height: () => rect().height,
-                borderRadius: 8,
-                boxShadow: "0 18px 40px -24px rgba(17,17,17,0.35)",
-              },
-              {
-                left: 0,
-                top: 0,
-                width: () => stage.offsetWidth,
-                height: () => stage.offsetHeight,
-                borderRadius: 0,
-                boxShadow: "0 40px 120px -30px rgba(17,17,17,0.45)",
-                duration: 0.3,
-                ease: "power3.inOut",
-                immediateRender: false,
-              },
-              at,
-            );
-            tl.to(
-              [...tiles.filter((t) => t !== source), ...(rule ? [rule] : [])],
-              { opacity: 0, scale: 0.92, duration: 0.2, ease: "power2.in", stagger: { each: 0.01, from: 1 } },
-              at,
-            );
-            // Settle "inside" the window: its foot fades into the tone the rest
-            // of the page sits on (WorkWindow), the label and shadow go.
-            tl.to(win.querySelector("[data-window-foot]"), { opacity: 1, duration: 0.1 }, at + 0.25);
-            tl.to(win.querySelector("[data-window-label]"), { opacity: 0, duration: 0.06 }, at + 0.25);
-            tl.to(win, { boxShadow: "0 0px 0px 0px rgba(17,17,17,0)", duration: 0.08 }, at + 0.27);
-            tl.to({}, { duration: 0.08 }); // hold on the open window before release
-          }
           schedule();
           return () => {
-            entry.scrollTrigger?.kill();
-            entry.kill();
-            tl.scrollTrigger?.kill();
-            tl.kill();
+            tween.scrollTrigger?.kill();
+            tween.kill();
+            setHeaderDark(false);
+            clearInline();
+            mode = "mobile";
           };
         }
-
+        mode = "mobile";
         const tween = gsap.fromTo(
           state,
-          { head: 0 },
+          { p: 0 },
           {
-            head: () => headEnd(),
+            p: 0.5,
             ease: "none",
             onUpdate: schedule,
             scrollTrigger: { trigger: box, start: "top 85%", end: "bottom top", scrub: 0.5, invalidateOnRefresh: true },
           },
         );
-        // Mobile: the end screen pops in once as it scrolls into view.
+        // The end screen pops in once as it scrolls into view.
         const tilesIn = gsap.fromTo(
           tiles,
           { opacity: 0, scale: 0.82, y: 36 },
@@ -525,98 +610,103 @@ export function WorkRibbon({
         };
       },
     );
+
+    // Without the pinned transition (below desktop, reduced motion) the
+    // header turns dark when the dark project list reaches it.
+    const darkStart = document.querySelector<HTMLElement>("[data-dark-start]");
+    if (darkStart) {
+      mm.add("(max-width: 1023.98px), (prefers-reduced-motion: reduce)", () => {
+        const st = ScrollTrigger.create({
+          trigger: darkStart,
+          start: () => `top ${document.querySelector("header")?.offsetHeight ?? 0}px`,
+          end: "max",
+          invalidateOnRefresh: true,
+          onToggle: (self) => setHeaderDark(self.isActive),
+        });
+        return () => {
+          st.kill();
+          setHeaderDark(false);
+        };
+      });
+    }
     ScrollTrigger.sort();
 
     return () => {
+      disposed = true;
       mm.revert();
-      io.disconnect();
       ro.disconnect();
+      glCv.removeEventListener("webglcontextlost", onLost);
+      glCv.removeEventListener("webglcontextrestored", onRestored);
       cancelAnimationFrame(frame);
       frame = 0;
     };
-  }, [frames]);
+  }, [tileNote]);
 
   return (
     <div
       ref={stageRef}
-      className="relative pt-(--section-y) lg:flex lg:h-svh lg:min-h-[640px] lg:flex-col lg:overflow-clip lg:pt-[calc(var(--header-h)+56px)]"
+      className="relative pt-(--section-y) lg:motion-safe:h-svh lg:motion-safe:min-h-[640px] lg:motion-safe:overflow-clip lg:motion-safe:pt-0"
     >
       {/* Desktop: the poster headline fills the stage, under the train. */}
       <div
         ref={headRef}
-        className="relative z-10 lg:motion-safe:absolute lg:motion-safe:inset-0 lg:motion-safe:z-0"
+        className="relative z-10 lg:motion-safe:absolute lg:motion-safe:inset-0 lg:motion-safe:z-[1]"
       >
         {children}
       </div>
+
+      {/* Orbit hairlines (2D, 1×) under the cards (WebGL). */}
       <div
         ref={boxRef}
         aria-hidden="true"
-        className="relative mt-8 h-[min(118vw,78svh)] md:mt-12 lg:absolute lg:inset-0 lg:z-[5] lg:mt-0 lg:h-auto lg:motion-reduce:hidden"
+        className="pointer-events-none relative mt-8 h-[min(118vw,78svh)] md:mt-12 lg:motion-safe:absolute lg:motion-safe:inset-0 lg:motion-safe:z-[2] lg:motion-safe:mt-0 lg:motion-safe:h-auto lg:motion-reduce:hidden"
       >
-        <canvas ref={canvasRef} className="absolute inset-0 size-full" />
+        <canvas ref={orbitRef} className="absolute inset-0 size-full" />
+        <canvas ref={glRef} className="absolute inset-0 size-full" />
       </div>
 
-      {/* End screen: six project tiles. Decorative, like the train: the
-          numbered list after the stage carries the project content. */}
+      {/* The hairline between the grid's rows (desktop). */}
+      <span
+        ref={ruleRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-[max(5vw,16px)] z-[3] hidden h-px origin-left bg-[#cfcfca] lg:motion-safe:block"
+        style={{ transform: "scaleX(0)" }}
+      />
+
+      {/* End screen: six concept cards, the same art as the train. Decorative:
+          the numbered list after the stage carries the project content. */}
       <div
         ref={gridRef}
         aria-hidden="true"
-        className="container-dw relative z-10 mt-6 lg:mt-10 lg:min-h-0 lg:flex-1 lg:pb-10 lg:motion-safe:absolute lg:motion-safe:inset-0 lg:motion-safe:mx-auto lg:motion-safe:mt-0 lg:motion-safe:pt-[calc(var(--header-h)+32px)]"
+        className="container-dw pointer-events-none relative z-[3] mt-6 lg:mt-10 lg:motion-safe:absolute lg:motion-safe:top-[48%] lg:motion-safe:left-1/2 lg:motion-safe:mt-0 lg:motion-safe:w-[min(74vw,1300px)] lg:motion-safe:max-w-none lg:motion-safe:-translate-x-1/2 lg:motion-safe:-translate-y-1/2 lg:motion-safe:px-0"
       >
-        <div className="relative grid h-full grid-cols-2 gap-3 md:grid-cols-3 lg:grid-rows-2 lg:gap-4">
-          {frames.slice(0, 6).map((frame, i) => (
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:gap-[1.1vw] lg:motion-safe:perspective-[1400px]">
+          {CARD_BG.slice(0, 6).map((bg, i) => (
             <div
-              key={`${frame.src}-${i}`}
+              key={i}
               data-end-tile
-              className="relative aspect-[4/3] overflow-hidden rounded-[8px] shadow-[0_18px_40px_-24px_rgb(17_17_17/0.35),inset_0_0_0_1px_rgb(17_17_17/0.08)] will-change-transform lg:aspect-auto lg:motion-safe:opacity-0"
-              style={{ backgroundColor: frame.tone }}
+              className="aspect-[640/456] overflow-hidden rounded-[6px] shadow-[0_1px_0_rgb(17_17_17/0.06)] will-change-transform lg:motion-safe:opacity-0"
+              style={{ backgroundColor: bg }}
             >
-              <NextImage
-                src={frame.src}
-                alt=""
-                fill
-                sizes="(min-width: 1024px) 30vw, (min-width: 768px) 33vw, 50vw"
-                className="object-cover"
-              />
-              <span className="absolute bottom-2 left-2 rounded-full bg-paper/85 px-2.5 py-1 text-[0.75rem] text-ink tabular-nums md:bottom-3 md:left-3">
-                {String(i + 1).padStart(2, "0")} · {tileNote}
-              </span>
+              <canvas className="block size-full" />
             </div>
           ))}
-          {/* Hairline between the rows, drawn once the tiles settle. */}
-          <span
-            data-work-rule
-            className="pointer-events-none absolute inset-x-0 top-1/2 hidden h-px origin-left scale-x-0 bg-[#cfcfca] lg:motion-safe:block"
-          />
         </div>
       </div>
 
-      {/* The opening window (desktop): stands in for the top-middle tile and
-          grows to the full screen. Positioned and sized by the timeline. */}
-      {frames[1] && (
-        <div
-          ref={windowRef}
-          aria-hidden="true"
-          className="pointer-events-none absolute z-20 hidden overflow-hidden opacity-0 lg:motion-safe:block"
-          style={{ backgroundColor: frames[1].tone }}
-        >
-          <NextImage src={frames[1].src} alt="" fill sizes="100vw" className="object-cover" />
-          {/* Same label, same place as on the tile: the hand-off is invisible. */}
+      {/* Theme transition (desktop, motion allowed): slats that close over
+          the end screen into the dark the rest of the page sits on. ink is
+          the dark theme's paper (#111), so the hand-off has no seam. */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-20 hidden lg:motion-safe:block">
+        {Array.from({ length: BLINDS }, (_, i) => (
           <span
-            data-window-label
-            className="absolute bottom-3 left-3 rounded-full bg-paper/85 px-2.5 py-1 text-[0.75rem] text-ink tabular-nums"
-          >
-            02 · {tileNote}
-          </span>
-          {/* Foot: fades the open window into its tone, continuous with the
-              surface the following sections sit on. */}
-          <div
-            data-window-foot
-            className="absolute inset-x-0 bottom-0 h-[55%] opacity-0"
-            style={{ backgroundImage: `linear-gradient(to bottom, transparent, ${frames[1].tone} 92%)` }}
+            key={i}
+            data-work-blind
+            className="absolute inset-x-0 origin-top bg-ink"
+            style={{ top: `${(i * 100) / BLINDS}%`, height: `calc(${100 / BLINDS}% + 1px)`, transform: "scaleY(0)" }}
           />
-        </div>
-      )}
+        ))}
+      </div>
     </div>
   );
 }
