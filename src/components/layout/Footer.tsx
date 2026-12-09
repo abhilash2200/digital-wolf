@@ -24,7 +24,7 @@ export function Footer() {
       <FrameLines />
       <div className="container-dw relative z-[2] grid grid-cols-1 gap-y-14 pt-16 pb-14 md:pt-24 lg:grid-cols-12 lg:gap-x-6 lg:pt-[clamp(96px,8vw,128px)] lg:pb-24">
         <div className="lg:col-span-6">
-          <Wordmark className="[&_img]:h-10 md:[&_img]:h-12" />
+          <Wordmark className="[&_img]:h-8 md:[&_img]:h-9" />
           <p className="mt-6 max-w-[36ch] text-base leading-[1.45] text-ink/80 md:text-[1.1875rem]">
             {SITE.description}
           </p>
