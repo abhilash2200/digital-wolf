@@ -8,12 +8,18 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
  * Ported as is from the approved draft scripts/drafts/work-ribbon/understood.html
  * (reference: trionn.com, "Design in Motion"). One scroll progress p (0–1)
  * drives everything, with the draft's beats:
- *   0–0.6    headline lines cross the stage, one each way
+ *   PRE–0.6  headline lines cross the stage, one each way; they start while
+ *            the stage is still scrolling up into view (p < 0), so it never
+ *            arrives empty
  *   0–0.5    a train of 12 cards slides along a fixed rising spiral (WebGL)
  *   0–0.5    faint orbit hairlines sweep round (2D canvas, 1×)
- *   0.44–0.8 six tiles fly in tilted and land as a 3×2 grid; a hairline draws
- *   0.86–1   seven slats close over the stage, lowest first, into the dark
- *            theme the rest of the page continues on (.theme-dark)
+ *   0.44–0.8 six tiles fly in tilted and slightly bent (the first big, from
+ *            the top left) and land flat as a 3×2 grid; a hairline draws
+ *   –0.86    hold; the pin ends here
+ *   exit     seven slats close over the stage, lowest first, while it scrolls
+ *            away (done when it is 60% off screen); the dark project list
+ *            (.theme-dark) rides in directly underneath, so no empty dark
+ *            screen is ever held
  * The draft's own code sets the transforms (no GSAP tweens on these
  * elements), so they carry no Tailwind translate/scale classes.
  */
@@ -325,7 +331,8 @@ function glRender(st: GLState, path: Path, list: { i: number; s0: number }[], cw
 /** Where each tile comes from: top row from above, bottom row from below,
  *  the last from the bottom-right corner. [x vw, y vh, rotX, rotY, rotZ, scale] */
 const FROM = [
-  [-6, -80, 58, -18, -9, 1.35],
+  [-30, -75, 40, -28, -10, 1.7], // big and close, from the top left
+
   [0, -85, 62, 8, 5, 1.3],
   [14, -80, 55, 24, 10, 1.35],
   [-14, 85, -55, -20, 8, 1.35],
@@ -336,13 +343,54 @@ const FROM = [
 /** Slats in the closing theme transition. */
 const BLINDS = 7;
 
+/** Progress where the pin ends (after the grid hold). The pinned scroll is
+ *  the draft's 520% scaled to it, so the beats keep their speed. */
+const END = 0.86;
+const PIN_VH = 5.2 * END;
+/** p while the stage scrolls up into view: one screen before the pin. */
+const PRE = -END / PIN_VH;
+
+/** Strips per tile; a tile's bend (radians across its width) as it sets off. */
+const STRIPS = 12;
+const BEND = 1.1;
+
+/**
+ * While a tile flies in it is bent like a card on the spiral: its art is cut
+ * into vertical strips laid on a cylinder whose axis is in front of the card
+ * (edges toward the viewer). arc = 0 shows the flat canvas again.
+ */
+function bend(tile: HTMLElement, arc: number) {
+  const cv = tile.querySelector<HTMLElement>("canvas");
+  const st = tile.querySelector<HTMLElement>("[data-tile-strips]");
+  if (!cv || !st) return;
+  if (arc < 0.004) {
+    cv.style.visibility = "";
+    st.style.display = "";
+    tile.style.backgroundColor = "";
+    return;
+  }
+  cv.style.visibility = "hidden";
+  st.style.display = "block";
+  tile.style.backgroundColor = "transparent"; // a flat fill would show behind the curve
+  const w = tile.offsetWidth;
+  const sw = w / STRIPS;
+  const R = w / arc;
+  const a = arc / STRIPS;
+  Array.from(st.children as HTMLCollectionOf<HTMLElement>).forEach((el, j) => {
+    const k = j - (STRIPS - 1) / 2;
+    const phi = k * a;
+    el.style.transform = `translate3d(${R * Math.sin(phi) - k * sw}px,0,${R * (1 - Math.cos(phi))}px) rotateY(${-phi}rad)`;
+  });
+}
+
 /** The header follows the page into the dark theme (globals.css). */
 const setHeaderDark = (on: boolean) => document.documentElement.classList.toggle("header-on-dark", on);
 
 /**
- * Selected work stage. Desktop (≥1024px, motion allowed): pinned for 520% of
- * the viewport (the draft's 620vh track minus its sticky screen), everything
- * driven by one scrubbed progress, as listed above. Below desktop: no pin;
+ * Selected work stage. Desktop (≥1024px, motion allowed): pinned for 447% of
+ * the viewport (the draft's track up to the end of the grid hold), everything
+ * driven by one scrubbed progress, as listed above, plus a screen before the
+ * pin (headline) and one after it (slats). Below desktop: no pin;
  * the train scrubs through its box as it passes, tiles pop in once, no slats.
  * Reduced motion: desktop shows heading and grid only; below desktop the
  * train rests mid-run. Canvases, tiles and slats are decorative
@@ -378,7 +426,7 @@ export function WorkRibbon({ tileNote, children }: { tileNote: string; children:
     let glState: GLState | null = null;
     let disposed = false;
     const gl = glCv.getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: false });
-    const state = { p: 0 };
+    const state = { p: 0, pre: 0, x: 0 }; // pin progress; scroll-in (0–1); scroll-out in screens (0–1)
     let mode: "desktop" | "mobile" | "still" = "mobile";
     let frame = 0;
 
@@ -395,6 +443,8 @@ export function WorkRibbon({ tileNote, children }: { tileNote: string; children:
           c.width = CW;
           c.height = CH;
           g.drawImage(cards[i], 0, 0);
+          const url = `url(${cards[i].toDataURL()})`;
+          t.querySelectorAll<HTMLElement>("[data-tile-strips] > i").forEach((el) => (el.style.backgroundImage = url));
         }
       });
       if (gl) glState = glInit(gl, cards);
@@ -467,8 +517,9 @@ export function WorkRibbon({ tileNote, children }: { tileNote: string; children:
 
       if (mode !== "desktop") return;
       const vw = window.innerWidth / 100;
-      // Headline: one continuous pass each way, crossing over.
-      const hx = seg(p, 0, 0.6);
+      // Headline: one continuous pass each way, crossing over. It starts while
+      // the stage scrolls into view (p runs PRE → 0 before the pin).
+      const hx = seg(p > 0 ? p : lerp(PRE, 0, state.pre), PRE, 0.6);
       const [first, second] = lines;
       if (first) first.style.transform = `translateX(${lerp(-95, 95, hx) * vw}px)`;
       if (second) second.style.transform = `translateX(${lerp(95, -95, hx) * vw}px)`;
@@ -480,16 +531,20 @@ export function WorkRibbon({ tileNote, children }: { tileNote: string; children:
         const f = FROM[i] ?? FROM[0];
         t.style.opacity = q > 0 ? "1" : "0";
         t.style.transform = `translate3d(${f[0] * (1 - e)}vw,${f[1] * (1 - e)}vh,0) rotateX(${f[2] * (1 - e)}deg) rotateY(${f[3] * (1 - e)}deg) rotateZ(${f[4] * (1 - e)}deg) scale(${lerp(f[5], 1, e)})`;
+        bend(t, q > 0 ? BEND * (1 - e) : 0);
       });
       rule.style.transform = `scaleX(${ease(seg(p, 0.46, 0.68))})`;
       // Slats: slat i (0 = top) fills from its top edge down; the lowest first.
-      const q = seg(p, 0.86, 1);
+      // They close while the stage scrolls away, done at 60% off screen.
+      const q = seg(state.x, 0, 0.6);
       const n = slats.length;
       const stag = 0.45;
       const fillOf = (i: number) => ease(clamp(q * (1 + (n - 1) * stag) - (n - 1 - i) * stag));
       slats.forEach((el, i) => (el.style.transform = `scaleY(${fillOf(i)})`));
-      // The header turns dark once the top slat is half across it.
-      setHeaderDark(fillOf(0) > 0.5);
+      // The header turns dark once the slat passing under it is half closed,
+      // and stays dark once the stage has gone (the dark list is under it).
+      const under = Math.floor(clamp(state.x, 0, 0.999) * n);
+      setHeaderDark(state.x >= 1 || fillOf(under) > 0.5);
     };
 
     const schedule = () => {
@@ -527,6 +582,7 @@ export function WorkRibbon({ tileNote, children }: { tileNote: string; children:
 
     const clearInline = () => {
       [...lines, ...tiles, ...slats].forEach((el) => (el.style.transform = ""));
+      tiles.forEach((t) => bend(t, 0));
       rule.style.transform = "scaleX(0)";
       [...caps, ...tiles].forEach((el) => (el.style.opacity = ""));
     };
@@ -546,17 +602,19 @@ export function WorkRibbon({ tileNote, children }: { tileNote: string; children:
           return;
         }
         state.p = 0;
+        state.pre = 0;
+        state.x = 0;
         if (desktop) {
           mode = "desktop";
           resize();
           const tween = gsap.to(state, {
-            p: 1,
+            p: END,
             ease: "none",
             onUpdate: schedule,
             scrollTrigger: {
               trigger: stage,
               start: "top top",
-              end: "+=520%",
+              end: `+=${PIN_VH * 100}%`,
               pin: true,
               scrub: true,
               anticipatePin: 1,
@@ -566,8 +624,31 @@ export function WorkRibbon({ tileNote, children }: { tileNote: string; children:
               onRefresh: placeRule,
             },
           });
+          // The screen before the pin (headline already sliding in) and the
+          // screen after it (slats closing as the stage leaves). Measured from
+          // the pin's own start/end, so its spacing is accounted for.
+          const pinST = tween.scrollTrigger;
+          const vh = () => window.innerHeight;
+          const scrollIn = ScrollTrigger.create({
+            start: () => (pinST?.start ?? 0) - vh(),
+            end: () => pinST?.start ?? 0,
+            onUpdate: (self) => {
+              state.pre = self.progress;
+              schedule();
+            },
+          });
+          const scrollOut = ScrollTrigger.create({
+            start: () => pinST?.end ?? 0,
+            end: () => (pinST?.end ?? 0) + vh(),
+            onUpdate: (self) => {
+              state.x = self.progress;
+              schedule();
+            },
+          });
           schedule();
           return () => {
+            scrollIn.kill();
+            scrollOut.kill();
             tween.scrollTrigger?.kill();
             tween.kill();
             setHeaderDark(false);
@@ -685,10 +766,25 @@ export function WorkRibbon({ tileNote, children }: { tileNote: string; children:
             <div
               key={i}
               data-end-tile
-              className="aspect-[640/456] overflow-hidden rounded-[6px] shadow-[0_1px_0_rgb(17_17_17/0.06)] will-change-transform lg:motion-safe:opacity-0"
+              className="relative aspect-[640/456] overflow-hidden rounded-[6px] shadow-[0_1px_0_rgb(17_17_17/0.06)] will-change-transform lg:motion-safe:overflow-visible lg:motion-safe:opacity-0 lg:motion-safe:transform-3d"
               style={{ backgroundColor: bg }}
             >
-              <canvas className="block size-full" />
+              <canvas className="block size-full rounded-[6px]" />
+              {/* The bent copy shown while the tile flies in (desktop). */}
+              <span data-tile-strips className="absolute inset-0 hidden transform-3d">
+                {Array.from({ length: STRIPS }, (_, j) => (
+                  <i
+                    key={j}
+                    className="absolute top-0 h-full bg-no-repeat"
+                    style={{
+                      left: `${(j * 100) / STRIPS}%`,
+                      width: `calc(${100 / STRIPS}% + 1px)`,
+                      backgroundSize: `${STRIPS * 100}% 100%`,
+                      backgroundPosition: `${(j / (STRIPS - 1)) * 100}% 0`,
+                    }}
+                  />
+                ))}
+              </span>
             </div>
           ))}
         </div>
