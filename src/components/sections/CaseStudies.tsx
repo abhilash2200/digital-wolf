@@ -1,6 +1,6 @@
 import { ArrowUpRight } from "lucide-react";
 import { EnquiryButton } from "@/components/forms/EnquiryButton";
-import { SectionHeading } from "@/components/ui/SectionHeading";
+import { Eyebrow } from "@/components/ui/Eyebrow";
 import { SmartLink } from "@/components/ui/SmartLink";
 import { Pending, PlaceholderTag } from "@/components/ui/Placeholder";
 import { ANCHORS, CTA } from "@/constants/site";
@@ -11,12 +11,15 @@ import { WorkRibbon } from "./WorkRibbon";
 
 const isPlaceholder = (project: CaseStudy) => project.client === null;
 
+/** The approved heading split after each sentence: word-for-word slices. */
+const HEADING_LINES = WORK.heading.match(/[^.]+\.?/g)?.map((l) => l.trim()).filter(Boolean) ?? [WORK.heading];
+
 /**
- * Selected work: an ember ribbon draws itself across the stage on scroll —
- * in from the left, one loop, out to the right — with the project frames
- * riding along it (WorkRibbon; desktop pins the stage). The ribbon is
- * decorative; the numbered list below carries each project's details and
- * case-study action.
+ * Selected work: the project cards ride an invisible 3D route on scroll over
+ * a poster headline, then drop into a 3×2 end screen whose top-middle tile
+ * opens like a window (WorkRibbon; desktop pins the stage). All decorative;
+ * the numbered list below carries each project's details and case-study
+ * action.
  */
 export function CaseStudies() {
   const projects = [WORK.featured, ...WORK.supporting];
@@ -27,15 +30,47 @@ export function CaseStudies() {
       className="overflow-x-clip"
     >
       <WorkRibbon frames={WORK.frames} tileNote={WORK.tileNote}>
-        <div className="container-dw">
-          {/* Left column only: the ribbon's loop owns the right of the stage. */}
-          <div className="grid grid-cols-1 justify-items-start gap-6 lg:max-w-[44rem]">
-            <SectionHeading
+        {/* Desktop with motion: the wrappers dissolve (display: contents) and
+            the heading becomes a full-stage poster — its two lines slide in
+            from opposite sides and the card train passes over them. */}
+        <div className="container-dw lg:motion-safe:contents">
+          <div
+            data-reveal
+            className="grid grid-cols-1 justify-items-start gap-6 lg:max-w-[44rem] lg:motion-safe:contents"
+          >
+            <div
+              data-work-cap
+              className="lg:motion-safe:absolute lg:motion-safe:top-[calc(var(--header-h)+40px)] lg:motion-safe:left-1/2 lg:motion-safe:-translate-x-1/2"
+            >
+              <Eyebrow>{WORK.eyebrow}</Eyebrow>
+            </div>
+            <h2
               id="work-heading"
-              eyebrow={WORK.eyebrow}
-              title={WORK.heading}
-            />
-            <PlaceholderTag>{WORK.railNote}</PlaceholderTag>
+              className="text-section max-w-[18ch] text-ink lg:motion-safe:absolute lg:motion-safe:inset-x-0 lg:motion-safe:top-[30%] lg:motion-safe:max-w-none lg:motion-safe:text-[clamp(3rem,7.4vw,8rem)] lg:motion-safe:leading-[0.9] lg:motion-safe:tracking-[-0.045em]"
+            >
+              {HEADING_LINES.map((line, i) => (
+                <span key={line}>
+                  <span
+                    data-work-line
+                    className={cn(
+                      "lg:motion-safe:block lg:motion-safe:whitespace-nowrap lg:motion-safe:will-change-transform",
+                      i % 2
+                        ? "lg:motion-safe:mt-[0.35em] lg:motion-safe:pr-[4vw] lg:motion-safe:text-right"
+                        : "lg:motion-safe:pl-[4vw]",
+                    )}
+                  >
+                    {line}
+                  </span>
+                  {i < HEADING_LINES.length - 1 && " "}
+                </span>
+              ))}
+            </h2>
+            <div
+              data-work-cap
+              className="lg:motion-safe:absolute lg:motion-safe:bottom-10 lg:motion-safe:left-16"
+            >
+              <PlaceholderTag>{WORK.railNote}</PlaceholderTag>
+            </div>
           </div>
         </div>
       </WorkRibbon>

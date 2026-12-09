@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Selected work motion draft</title>
+<meta name="claude:search" content="A scroll-driven animation draft for a Selected work section of an agency website. Scroll or press Play to scrub through it: placeholder project cards rise as a bent ribbon from the bottom left, swing around a loop in perspective, leave at the top right, then drop into a three by two grid. It works as a motion storyboard or prototype, with a list of beats and open questions below.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet editorial agency draft; the motion is the subject
+   IDEA: a strip of printed proofs pulled through the air, then pinned to a board
+   PICTURE: the pinned stage itself: canvas train of project cards over a poster headline
+   COLOUR and TYPE: warm white #F8F8F6, ink #111, one ember #FF5A1F; Inter Tight standing in for General Sans
+   LAYOUT: full-bleed sticky stage, thin HUD at the foot, storyboard notes below */
+:root{color-scheme:light;--bg:#F8F8F6;--ink:#111;--muted:#555;--line:#E3E3E0;--mist:#EAEAE7;--ember:#FF5A1F}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Inter Tight",Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-weight:500;line-height:1.05;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.6vw,52px)}
+h2{font-size:clamp(24px,2.6vw,32px);margin-bottom:18px}
+.lede{color:var(--muted);max-width:62ch;margin:14px 0 0}
+.kick{display:inline-flex;align-items:center;gap:10px;color:var(--muted);font-size:15px;margin-bottom:14px}
+.kick::before{content:"";width:22px;height:1px;background:var(--ember)}
+#track{position:relative;height:760vh;border-block:1px solid var(--line)}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--bg)}
+#cv{position:absolute;inset:0;width:100%;height:100%;z-index:2}
+.h{position:absolute;z-index:1;white-space:nowrap;font-weight:500;letter-spacing:-.045em;line-height:.9;font-size:clamp(44px,7.4vw,128px);will-change:transform}
+.h1{left:0;top:32%}
+.h2{right:0;top:calc(32% + clamp(44px,7.4vw,128px) * 1.25)}
+.cap,.bl,.br{position:absolute;z-index:1;margin:0;font-size:14px;color:var(--muted)}
+.cap{left:50%;top:50%;transform:translate(-50%,-50%);text-align:center}
+.bl{left:max(5vw,16px);bottom:84px;max-width:24ch}
+.br{right:max(5vw,16px);bottom:84px;border-bottom:1px solid var(--ink);color:var(--ink);padding-bottom:4px}
+.hud{position:absolute;z-index:3;left:max(5vw,16px);right:max(5vw,16px);bottom:20px;display:flex;align-items:center;gap:16px;font-size:14px}
+.hud .bar{flex:1;height:2px;background:var(--line);position:relative}
+.hud .bar i{position:absolute;inset:0 auto 0 0;background:var(--ink);width:0}
+#beat{min-width:0;flex:0 1 330px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer}
+button:hover{background:var(--ember);border-color:var(--ember);color:var(--ink)}
+button:focus-visible{outline:2px solid var(--ember);outline-offset:3px}
+.beats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:0;border-top:1px solid var(--ink);margin:0;padding:0;list-style:none}
+.beats li{padding:18px 20px 22px 0;border-bottom:1px solid var(--line)}
+.beats b{display:block;font-weight:500;font-size:17px;margin-bottom:4px}
+.beats span{color:var(--muted);font-size:15px}
+.beats em{font-style:normal;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:clamp(24px,4vw,64px);margin-top:clamp(40px,5vw,72px)}
+.cols ul,.cols ol{margin:0;padding-left:1.1em;color:var(--muted)}
+.cols li{margin-bottom:10px}
+.cols li strong{color:var(--ink);font-weight:500}
+.note{font-size:13px;color:var(--muted);margin-top:28px}
+@media(max-width:600px){.bl,.br{bottom:76px}.bl{max-width:18ch}#beat{flex-basis:auto}.hud .bar{display:none}}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap">
+  <p class="kick">Selected work · motion draft</p>
+  <h1>Projects rise from the bottom left, swing round, and land as a grid</h1>
+  <p class="lede">Scroll through the pinned stage below, or press Play. Cards are placeholders, as on the site, so the draft shows motion only. The beats and open questions are under the stage.</p>
+</div></section>
+
+<section id="track" aria-label="Animation draft, scrubbed by scroll">
+  <div class="stage">
+    <div class="h h1" id="h1">Ideas Into Execution.</div>
+    <div class="h h2" id="h2">Execution Into Impact.</div>
+    <p class="cap" id="cap">Selected work</p>
+    <p class="bl">Concept art · project imagery pending</p>
+    <p class="br">Project content pending</p>
+    <canvas id="cv" aria-hidden="true"></canvas>
+    <div class="hud"><span id="beat">1 · Headline slides in</span><div class="bar"><i id="fill"></i></div><button id="play" type="button">Play</button></div>
+  </div>
+</section>
+
+<section class="band"><div class="wrap">
+  <h2>The beats, by scroll position in the pin</h2>
+  <ol class="beats">
+    <li><b>1 · Headline in</b><span><em>0–10%</em> The two headline lines slide in from opposite sides. They are the approved heading, split in two.</span></li>
+    <li><b>2 · Train rises</b><span><em>4–30%</em> Cards enter from below the bottom-left corner as one bent strip and sweep up to the right, low and in front of the type.</span></li>
+    <li><b>3 · The loop</b><span><em>30–50%</em> The strip swings back and round. Far cards shrink, cards on the near pass grow large and cover the headline, and turning cards show their pale backs.</span></li>
+    <li><b>4 · Exit</b><span><em>50–64%</em> The strip crosses over its own path and leaves through the top right. Meanwhile the headline lines drift apart and off screen.</span></li>
+    <li><b>5 · Drop in</b><span><em>62–88%</em> Six tiles fall from above, tilted, one after another, and settle flat into a 3×2 grid.</span></li>
+    <li><b>6 · Settle</b><span><em>86–100%</em> A hairline draws between the rows, then a short hold before the pin lets go.</span></li>
+  </ol>
+
+  <div class="cols">
+    <div>
+      <h2>How it maps to the site</h2>
+      <ul>
+        <li><strong>Same renderer, new path.</strong> The existing 2D canvas slicer stays, and the path becomes 3D points with perspective. That gives the bend, the growth on the near pass and the twist, still with no WebGL.</li>
+        <li><strong>Desktop pins</strong> for about +=420%, scrubbed, so everything plays in reverse on the way back up.</li>
+        <li><strong>The grid is real DOM tiles,</strong> driven by GSAP for transform and opacity. Real project images drop in later without code changes.</li>
+        <li><strong>Below desktop,</strong> nothing pins. A shorter rise and exit scrubs as the box passes, and the tiles pop in once.</li>
+        <li><strong>Reduced motion:</strong> heading and static grid only.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Open questions</h2>
+      <ol>
+        <li><strong>End sequence:</strong> the reference stops on the grid. Should the window-opening and the inside-the-window run to the footer be dropped?</li>
+        <li><strong>Hairline guides:</strong> the reference has faint grey curves. The ember ribbon was removed before, so the draft has none.</li>
+        <li><strong>Headline:</strong> poster scale, split across two lines that drift apart, as drafted. Or keep the current left-column heading?</li>
+        <li><strong>Tiles:</strong> decorative, or links to each case study once those exist?</li>
+      </ol>
+    </div>
+  </div>
+  <p class="note">Draft only. Inter Tight stands in for General Sans, and the cards are labelled placeholders.</p>
+</div></section>
+
+<script>
+{
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),track=document.getElementById('track');
+const h1=document.getElementById('h1'),h2=document.getElementById('h2'),cap=document.getElementById('cap');
+const beatEl=document.getElementById('beat'),fill=document.getElementById('fill'),playBtn=document.getElementById('play');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const seg=(p,a,b)=>clamp((p-a)/(b-a));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const ease=t=>t<.5?2*t*t:1-(-2*t+2)**2/2;
+const back=t=>{const c=1.5;return 1+(c+1)*(t-1)**3+c*(t-1)**2};
+
+/* Placeholder cards: tone + an abstract mark + label, like the site's concept art. */
+const TONES=['#ffffff','#e6e6e2','#ffffff','#dcdcd8','#ffffff','#e6e6e2','#ffffff'];
+const CW=640,CH=480;
+const cards=TONES.map((tone,i)=>{
+  const c=document.createElement('canvas');c.width=CW;c.height=CH;const g=c.getContext('2d');
+  g.beginPath();g.roundRect(0,0,CW,CH,22);g.clip();
+  g.fillStyle=tone;g.fillRect(0,0,CW,CH);
+  g.lineCap='round';
+  const k=i%4;
+  if(k===0){g.strokeStyle='#111';g.lineWidth=46;g.beginPath();g.moveTo(-40,380);g.bezierCurveTo(200,60,420,520,700,140);g.stroke();g.strokeStyle='#FF5A1F';g.lineWidth=46;g.beginPath();g.moveTo(-40,430);g.bezierCurveTo(200,110,420,570,700,190);g.stroke();}
+  if(k===1){g.fillStyle='#111';g.beginPath();g.arc(430,230,150,0,7);g.fill();g.fillStyle='#FF5A1F';g.beginPath();g.arc(330,260,70,0,7);g.fill();}
+  if(k===2){for(let r=0;r<7;r++){g.fillStyle=r===3?'#FF5A1F':r%2?'#B8B8B8':'#171719';g.fillRect(250+r*44,70+r*14,30,300);}}
+  if(k===3){g.strokeStyle='#171719';g.lineWidth=3;for(let r=0;r<9;r++){g.beginPath();g.ellipse(400,250,40+r*24,20+r*12,-.4,0,7);g.stroke();}g.fillStyle='#FF5A1F';g.beginPath();g.arc(400,250,26,0,7);g.fill();}
+  g.fillStyle='#111';g.font='500 46px "Inter Tight",sans-serif';g.fillText('Concept 0'+(i+1),40,CH-82);
+  g.fillStyle='#555';g.font='400 24px "Inter Tight",sans-serif';g.fillText('Project pending',40,CH-44);
+  g.strokeStyle='rgba(17,17,17,.12)';g.lineWidth=3;g.strokeRect(0,0,CW,CH);
+  return c;
+});
+
+/* 3D path: x and z in stage widths, y in stage heights (down is +). z>0 is away from the viewer. */
+const PTS=[[-.62,.8,.15],[-.32,.44,.05],[-.02,.27,.16],[.3,.14,.36],[.44,-.04,.76],[.16,-.22,1.3],[-.34,-.18,1.12],[-.46,-.01,.46],[-.2,.04,-.16],[.1,-.14,.04],[.34,-.44,.34],[.5,-.86,.6],[.6,-1.35,.8]];
+let W=0,H=0,dpr=1,F=1,dense=[],acc=[],L=0;
+function build(){
+  const P=PTS.map(([x,y,z])=>[x*W,y*H,z*W]);
+  dense=[];
+  for(let i=0;i<P.length-1;i++){
+    const p0=P[Math.max(0,i-1)],p1=P[i],p2=P[i+1],p3=P[Math.min(P.length-1,i+2)];
+    for(let s=0;s<40;s++){const t=s/40,t2=t*t,t3=t2*t;
+      dense.push([0,1,2].map(d=>.5*(2*p1[d]+(-p0[d]+p2[d])*t+(2*p0[d]-5*p1[d]+4*p2[d]-p3[d])*t2+(-p0[d]+3*p1[d]-3*p2[d]+p3[d])*t3)));}
+  }
+  dense.push(P[P.length-1]);
+  acc=[0];for(let i=1;i<dense.length;i++){const a=dense[i],b=dense[i-1];acc.push(acc[i-1]+Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]));}
+  L=acc[acc.length-1];
+}
+function at(s){ // point, tangent and in-plane up vector at arc length s
+  let lo=0,hi=acc.length-1;while(hi-lo>1){const m=(lo+hi)>>1;acc[m]<s?lo=m:hi=m;}
+  const a=dense[lo],b=dense[hi],t=(s-acc[lo])/((acc[hi]-acc[lo])||1);
+  const p=[0,1,2].map(d=>lerp(a[d],b[d],t));
+  let T=[b[0]-a[0],b[1]-a[1],b[2]-a[2]];const tl=Math.hypot(...T)||1;T=T.map(v=>v/tl);
+  const dot=-T[1];let U=[-dot*T[0],-1-dot*T[1],-dot*T[2]];const ul=Math.hypot(...U)||1;U=U.map(v=>v/ul);
+  return {p,T,U};
+}
+const proj=([x,y,z])=>{const k=F/(F+z);return [W/2+x*k,H/2+y*k]};
+
+function resize(){
+  const r=cv.getBoundingClientRect();W=r.width;H=r.height;dpr=Math.min(2,devicePixelRatio||1);
+  cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);F=1.15*W;build();draw();
+}
+
+const N=26;
+function drawCard(img,s0,cw,ch){
+  const sw=cw/N;
+  for(let j=0;j<N;j++){
+    const a=s0+j*sw,len=Math.min(sw*1.6,cw-j*sw);
+    if(a<0||a+len>L)continue;
+    const A=at(a),B=at(a+len),hh=ch/2;
+    const tl=proj(A.p.map((v,d)=>v+A.U[d]*hh)),bl=proj(A.p.map((v,d)=>v-A.U[d]*hh)),tr=proj(B.p.map((v,d)=>v+B.U[d]*hh));
+    const sx=j*CW/N,sp=len/cw*CW;
+    ctx.setTransform(dpr*(tr[0]-tl[0])/sp,dpr*(tr[1]-tl[1])/sp,dpr*(bl[0]-tl[0])/CH,dpr*(bl[1]-tl[1])/CH,dpr*tl[0],dpr*tl[1]);
+    const T=A.T,U=A.U,n=[T[1]*U[2]-T[2]*U[1],T[2]*U[0]-T[0]*U[2],T[0]*U[1]-T[1]*U[0]];
+    const v=[A.p[0],A.p[1],A.p[2]+F],vl=Math.hypot(...v),cos=(n[0]*v[0]+n[1]*v[1]+n[2]*v[2])/vl;
+    if(cos>0){ctx.drawImage(img,sx,0,sp,CH,0,0,sp,CH)}else{ctx.fillStyle='#d8d8d3';ctx.fillRect(sx===0?0:0,0,sp,CH)}
+    const shade=.3*(1-Math.abs(cos));if(shade>.01){ctx.fillStyle='rgba(17,17,17,'+shade.toFixed(3)+')';ctx.fillRect(0,0,sp,CH)}
+  }
+  ctx.setTransform(1,0,0,1,0,0);
+}
+
+function grid(){
+  const g=W<700?12:24,maxW=Math.min(1240,W-2*Math.max(.05*W,16));
+  let tw=(maxW-2*g)/3,th=tw*.75;const maxH=H*.66;
+  if(2*th+g>maxH){th=(maxH-g)/2;tw=th/.75}
+  const x0=(W-(3*tw+2*g))/2,y0=(H-(2*th+g))/2-H*.03;
+  return {tw,th,g,x0,y0};
+}
+const ROT=[-.22,.15,-.1,.19,-.16,.12];
+
+const BEATS=[[.1,'1 · Headline slides in'],[.3,'2 · Train rises from the bottom left'],[.5,'3 · The loop: near cards grow'],[.62,'4 · Exit through the top right'],[.86,'5 · Projects drop into the grid'],[1.01,'6 · Grid settles, hold']];
+let P=0;
+function draw(){
+  const p=reduce.matches?1:P;
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);
+  const vw=W/100;
+  const tin=ease(seg(p,0,.1)),tout=ease(seg(p,.1,.6));
+  h1.style.transform=`translateX(${lerp(-70,4,tin)*vw+tout*110*vw}px)`;
+  h2.style.transform=`translateX(${lerp(70,-4,tin)*vw-tout*110*vw}px)`;
+  const fade=1-seg(p,.55,.64);h1.style.opacity=h2.style.opacity=fade;cap.style.opacity=1-seg(p,.5,.6);
+  /* train */
+  const cw=.22*W,ch=cw*.75,gap=.012*W,stripLen=cards.length*(cw+gap);
+  const head=lerp(0,L+stripLen,seg(p,.04,.64));
+  if(p>.04&&p<.64){
+    const order=cards.map((img,i)=>{const s0=head-i*(cw+gap)-cw;const m=at(clamp(s0+cw/2,0,L));return {img,s0,z:m.p[2]}});
+    order.sort((a,b)=>b.z-a.z).forEach(o=>{if(o.s0+cw>0&&o.s0<L)drawCard(o.img,o.s0,cw,ch)});
+  }
+  /* grid drop */
+  if(p>.62){
+    const {tw,th,g,x0,y0}=grid();
+    for(let i=0;i<6;i++){
+      const t=seg(p,.62+i*.035,.62+i*.035+.12);if(t<=0)continue;
+      const e=back(t),col=i%3,row=i/3|0;
+      const fx=x0+col*(tw+g)+tw/2,fy=y0+row*(th+g)+th/2;
+      const y=lerp(-th*.9-row*th,fy,e),x=lerp(fx+(col-1)*tw*.25,fx,ease(t)),r=ROT[i]*(1-ease(t)),s=lerp(.86,1,ease(t));
+      ctx.setTransform(dpr,0,0,dpr,0,0);ctx.translate(x,y);ctx.rotate(r);ctx.scale(s,s);
+      ctx.shadowColor='rgba(17,17,17,'+(.16*(1-ease(t))+.04)+')';ctx.shadowBlur=30;ctx.shadowOffsetY=12;
+      ctx.drawImage(cards[i],-tw/2,-th/2,tw,th);ctx.shadowColor='transparent';
+    }
+    const rt=ease(seg(p,.86,.94));
+    if(rt>0){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#cfcfca';ctx.fillRect(Math.max(.05*W,16),y0+th+g/2-.5,(W-2*Math.max(.05*W,16))*rt,1)}
+    ctx.setTransform(1,0,0,1,0,0);
+  }
+  fill.style.width=(P*100)+'%';
+  beatEl.textContent=reduce.matches?'Reduced motion: static grid':BEATS.find(b=>p<b[0])[1];
+}
+
+let raf=0;
+function onScroll(){
+  const r=track.getBoundingClientRect();P=clamp(-r.top/(r.height-innerHeight));
+  if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw()});
+}
+addEventListener('scroll',onScroll,{passive:true});
+const ro=new ResizeObserver(resize);ro.observe(cv);
+reduce.addEventListener('change',draw);
+
+/* Play: scrolls the page through the pin over ten seconds; click again to pause. */
+let playing=0;
+playBtn.addEventListener('click',()=>{
+  if(playing){cancelAnimationFrame(playing);playing=0;playBtn.textContent='Play';return}
+  const top=track.getBoundingClientRect().top+scrollY,span=track.offsetHeight-innerHeight;
+  let start=P>=.999?0:P,t0=null;playBtn.textContent='Pause';
+  const step=ts=>{if(t0===null)t0=ts;const q=Math.min(1,start+(ts-t0)/10000);
+    scrollTo(0,top+q*span);if(q<1)playing=requestAnimationFrame(step);else{playing=0;playBtn.textContent='Play'}};
+  playing=requestAnimationFrame(step);
+});
+document.fonts&&document.fonts.ready.then(()=>{cards.length&&draw()});
+onScroll();
+}
+</script>
+</body>
+</html>
