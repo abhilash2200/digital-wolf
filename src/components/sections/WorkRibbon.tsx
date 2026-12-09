@@ -702,7 +702,11 @@ export function WorkRibbon({ tileNote, children }: { tileNote: string; children:
           start: () => `top ${document.querySelector("header")?.offsetHeight ?? 0}px`,
           end: "max",
           invalidateOnRefresh: true,
-          onToggle: (self) => setHeaderDark(self.isActive),
+          // Enter/leave-back only: onToggle also fires at the end of the page
+          // (scroll = max), which turned the header light over the footer.
+          onEnter: () => setHeaderDark(true),
+          onLeaveBack: () => setHeaderDark(false),
+          onRefresh: (self) => setHeaderDark(self.progress > 0 || self.isActive),
         });
         return () => {
           st.kill();

@@ -755,13 +755,12 @@ html[data-refract="on"] .hero-lens {
 /* ------------------------------------------------------------------
    Dark theme after Selected work (user decision, Dec 2026). Selected work
    ends with slats closing into #111 (WorkRibbon); the project list, the
-   sections after it (page.tsx, [data-dark-tail]) and, on that page, the
-   footer continue on dark. The palette tokens are remapped in the scope, so
+   sections after it (page.tsx, [data-dark-tail]) continue on dark; the
+   footer is dark on every page (Footer.tsx carries .theme-dark). The palette tokens are remapped in the scope, so
    components keep using paper/ink/line as usual. paper here equals ink
    outside (#111), so the slats hand off without a seam.
    ------------------------------------------------------------------ */
 .theme-dark,
-:root:has([data-dark-tail]) footer.liquid-bar,
 html.header-on-dark header {
   --color-paper: #111111;
   --color-surface: #1a1a1a;
@@ -776,13 +775,8 @@ html.header-on-dark header {
   color: var(--color-ink);
 }
 
-:root:has([data-dark-tail]) footer.liquid-bar {
-  border-color: var(--color-line);
-  box-shadow: none;
-}
-
 /* The wordmark is black artwork: invert it on the dark footer. */
-:root:has([data-dark-tail]) footer.liquid-bar a[aria-label$="home"] img,
+footer a[aria-label$="home"] img,
 html.header-on-dark header a[aria-label$="home"] img {
   filter: invert(1);
 }
@@ -819,4 +813,112 @@ html.header-on-dark header.liquid-bar {
   background-color: rgb(17 17 17 / 0.72);
   border-color: rgb(255 255 255 / 0.08);
   box-shadow: none;
+}
+
+
+/* ------------------------------------------------------------------
+   Ember light field behind the closing CTA (EmberField.tsx; Dec 2026
+   footer redesign). Soft red/orange light bands with dark streaks sweep
+   diagonally over #111, with a film grain on top. Each sweep is an
+   oversized gradient layer moved by transform only (compositor), playing
+   only while on screen ([data-playing]) and never under reduced motion.
+   ------------------------------------------------------------------ */
+.ember-field {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #111111;
+  pointer-events: none;
+}
+
+.ember-field > span {
+  position: absolute;
+  pointer-events: none;
+}
+
+/* Warm glow pooled in the top-left corner, falling off to black. */
+.ember-glow {
+  inset: 0;
+  background:
+    radial-gradient(40% 110% at 0% 0%, #ff8a3d 0%, #ec4f27 24%, rgb(176 38 22 / 0.65) 46%, rgb(90 18 12 / 0.2) 64%, transparent 80%),
+    radial-gradient(30% 60% at 22% 0%, rgb(232 58 32 / 0.45), transparent 70%);
+}
+
+/* Diagonal band (bottom-left to top-right): ember light split by a dark
+   streak, sweeping across. */
+.ember-sweep {
+  top: -40%;
+  bottom: -40%;
+  left: -60%;
+  width: 220%;
+  background: linear-gradient(
+    145deg,
+    transparent 0 50.0%,
+    rgb(190 40 24 / 0.3) 51.8%,
+    rgb(236 70 34 / 0.85) 53.2%,
+    #ff7a38 53.8%,
+    #0d0605 54.4%,
+    #050505 54.9%,
+    rgb(206 48 26 / 0.8) 55.6%,
+    #ff8a45 56.5%,
+    rgb(226 72 36 / 0.45) 58.0%,
+    rgb(150 36 22 / 0.15) 59.3%,
+    transparent 60.8%
+  );
+  transform: translate3d(-8%, 0, 0);
+  will-change: transform;
+}
+
+/* A second, fainter band further left, moving at its own pace. */
+.ember-sweep-b {
+  opacity: 0.5;
+  background: linear-gradient(
+    145deg,
+    transparent 0 38.0%,
+    rgb(214 52 28 / 0.25) 39.5%,
+    rgb(255 110 50 / 0.65) 40.4%,
+    #0a0605 41.0%,
+    rgb(230 70 34 / 0.55) 41.7%,
+    transparent 44.0%
+  );
+  transform: translate3d(4%, 0, 0);
+}
+
+[data-playing].ember-field .ember-sweep {
+  animation: ember-sweep 16s ease-in-out infinite alternate;
+}
+
+[data-playing].ember-field .ember-sweep-b {
+  animation-duration: 23s;
+  animation-direction: alternate-reverse;
+}
+
+@keyframes ember-sweep {
+  from {
+    transform: translate3d(-14%, 0, 0);
+  }
+  to {
+    transform: translate3d(8%, 0, 0);
+  }
+}
+
+/* Keeps the centred type readable and lets the bottom edge settle dark. */
+.ember-veil {
+  inset: 0;
+  background:
+    radial-gradient(42% 48% at 50% 42%, rgb(0 0 0 / 0.42), transparent 75%),
+    linear-gradient(to bottom, transparent 55%, rgb(17 17 17 / 0.75) 92%, #111111);
+}
+
+.ember-grain {
+  inset: 0;
+  opacity: 0.22;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-playing].ember-field .ember-sweep {
+    animation: none;
+  }
 }
