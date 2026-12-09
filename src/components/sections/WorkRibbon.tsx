@@ -3,6 +3,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { REVEAL_START, SCRUB, SCRUB_TOUCH } from "@/lib/scroll";
 
 /*
  * Ported as is from the approved draft scripts/drafts/work-ribbon/understood.html
@@ -616,7 +617,7 @@ export function WorkRibbon({ tileNote, children }: { tileNote: string; children:
               start: "top top",
               end: `+=${PIN_VH * 100}%`,
               pin: true,
-              scrub: true,
+              scrub: SCRUB,
               anticipatePin: 1,
               // After the Problems pin (2), before plain triggers further down (0).
               refreshPriority: 1,
@@ -664,7 +665,7 @@ export function WorkRibbon({ tileNote, children }: { tileNote: string; children:
             p: 0.5,
             ease: "none",
             onUpdate: schedule,
-            scrollTrigger: { trigger: box, start: "top 85%", end: "bottom top", scrub: 0.5, invalidateOnRefresh: true },
+            scrollTrigger: { trigger: box, start: REVEAL_START, end: "bottom top", scrub: SCRUB_TOUCH, invalidateOnRefresh: true },
           },
         );
         // The end screen pops in once as it scrolls into view.
@@ -678,7 +679,7 @@ export function WorkRibbon({ tileNote, children }: { tileNote: string; children:
             ease: "back.out(1.5)",
             duration: 0.7,
             stagger: 0.07,
-            scrollTrigger: { trigger: grid, start: "top 85%", once: true },
+            scrollTrigger: { trigger: grid, start: REVEAL_START, once: true },
           },
         );
         schedule();
