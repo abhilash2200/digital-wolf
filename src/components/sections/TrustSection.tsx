@@ -1,15 +1,16 @@
 import Image from "next/image";
-import { PlaceholderTag } from "@/components/ui/Placeholder";
-import { ANCHORS } from "@/constants/site";
+import { ANCHORS, SITE } from "@/constants/site";
 import { TRUST } from "@/constants/content";
 
 /**
- * A slim band between the hero and the problems. Logos run in a continuous,
- * slow marquee of glass pills; until real ones are supplied the pills are
- * clearly labelled placeholders (never invented clients).
+ * A slim band between the hero and the problems (the nav's "About" anchor).
+ * With real client logos it is the trust strip: logos in a continuous, slow
+ * marquee of glass pills. Without them it states who Digital Wolf is, from
+ * the approved description, rather than showing empty logo slots or a trust
+ * claim nothing backs up.
  */
 export function TrustSection() {
-  const hasLogos = TRUST.logos.length > 0;
+  if (TRUST.logos.length === 0) return <AboutBand />;
 
   return (
     <section
@@ -22,7 +23,6 @@ export function TrustSection() {
           <h2 id="trust-heading" className="max-w-[22ch] text-[1.125rem] leading-snug font-medium text-ink">
             {TRUST.heading}
           </h2>
-          {!hasLogos && <PlaceholderTag className="mt-3">Client logos pending</PlaceholderTag>}
         </div>
 
         {/* Continuous logo marquee: two identical tracks loop seamlessly; the
@@ -34,10 +34,9 @@ export function TrustSection() {
               key={String(copy)}
               className="marquee-track"
               aria-hidden={copy || undefined}
-              aria-label={copy ? undefined : hasLogos ? "Clients" : "Client logo placeholders"}
+              aria-label={copy ? undefined : "Clients"}
             >
-              {hasLogos
-                ? TRUST.logos.map((logo) => (
+              {TRUST.logos.map((logo) => (
                     <li key={logo.name} className="liquid-glass flex h-14 w-40 shrink-0 items-center justify-center rounded-full px-5 md:h-16 md:w-44">
                       <Image
                         src={logo.src}
@@ -47,20 +46,26 @@ export function TrustSection() {
                         className="h-6 w-auto object-contain opacity-70 grayscale transition-opacity hover:opacity-100"
                       />
                     </li>
-                  ))
-                : Array.from({ length: TRUST.placeholderSlots }, (_, i) => (
-                    <li
-                      key={i}
-                      className="flex h-14 w-36 shrink-0 items-center justify-center rounded-full border border-dashed border-silver/80 bg-white/40 px-3 md:h-16 md:w-44"
-                    >
-                      <span className="text-center text-[0.8125rem] text-ink-muted">
-                        Client logo {i + 1}
-                      </span>
-                    </li>
                   ))}
             </ul>
           ))}
         </div>
+      </div>
+    </section>
+  );
+}
+
+/** The band while there are no logos: who we are, in the approved words. */
+function AboutBand() {
+  return (
+    <section id={ANCHORS.about} aria-labelledby="about-heading" className="border-y border-line/70">
+      <div className="container-dw grid grid-cols-1 gap-4 py-12 md:py-16 lg:grid-cols-12 lg:gap-x-6" data-reveal>
+        <h2 id="about-heading" className="text-[1.125rem] leading-snug font-medium text-ink lg:col-span-3">
+          {TRUST.aboutLabel}
+        </h2>
+        <p className="max-w-[46ch] text-[clamp(1.375rem,1rem+1.2vw,2rem)] leading-[1.25] tracking-[-0.015em] text-ink lg:col-span-9">
+          {SITE.description}
+        </p>
       </div>
     </section>
   );

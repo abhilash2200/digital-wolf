@@ -14,7 +14,8 @@ export const TRUST = {
   heading: "Trusted by Businesses Building What’s Next.",
   /** Supplied client logos go here: { name, src }. Empty → placeholder slots. */
   logos: [] as { name: string; src: string }[],
-  placeholderSlots: 6,
+  /** Shown in the band (the nav's "About" anchor) while there are no logos. */
+  aboutLabel: "About Digital Wolf",
 } as const;
 
 /* ------------------------------------------------------------------
@@ -189,55 +190,18 @@ export const PROCESS = {
 } as const;
 
 /* ------------------------------------------------------------------
-   Selected work (spec §5.8) — real projects only. Nulls render as
-   clearly labelled placeholders; never fill them with invented results.
+   Selected work (spec §5.8) — real projects only, never invented results.
+   Until real projects exist the section shows what we build, service by
+   service (from SERVICES above): the card train and grid carry the service
+   names, and the list below gives each service's scope. Add real case
+   studies to `projects` and they replace that list.
    ------------------------------------------------------------------ */
-const EMPTY_CASE: Omit<CaseStudy, "id"> = {
-  client: null,
-  industry: null,
-  challenge: null,
-  strategy: null,
-  execution: null,
-  services: [],
-  outcomes: null,
-  href: null,
-  image: null,
-};
-
 export const WORK = {
-  eyebrow: "Selected work",
+  eyebrow: "What we build",
   heading: "Ideas Into Execution. Execution Into Impact.",
-  featured: { id: "featured", ...EMPTY_CASE } satisfies CaseStudy,
-  supporting: [
-    { id: "project-2", ...EMPTY_CASE },
-    { id: "project-3", ...EMPTY_CASE },
-  ] satisfies CaseStudy[],
-  /** Labels the card rows while they carry concept art, not project imagery. */
-  railNote: "Concept art · project imagery pending",
-  /**
-   * Frames that ride the ember ribbon (WorkRibbon): generated ribbon artwork
-   * (scripts/art/pearl-ribbon.html) already used across the site, on light
-   * card grounds, shown — labelled as concept art — until approved project
-   * imagery is supplied. Replace `src` with real project images (and drop the
-   * label) when they exist.
-   */
-  /** End-screen tile label until real project titles are supplied. */
-  tileNote: "Project pending",
-  frames: [
-    { src: "/images/art/work-featured-ember.webp", tone: "#ffffff" },
-    { src: "/images/art/svc-strategy-ember.webp", tone: "#e6e6e2" },
-    { src: "/images/art/work-2-ember.webp", tone: "#ffffff" },
-    { src: "/images/art/svc-creative-ember.webp", tone: "#dcdcd8" },
-    { src: "/images/art/work-3-ember.webp", tone: "#ffffff" },
-    { src: "/images/art/svc-development-ember.webp", tone: "#e6e6e2" },
-    { src: "/images/art/svc-seo-ember.webp", tone: "#ffffff" },
-  ],
+  /** Real, approved case studies only. Empty → the service list shows. */
+  projects: [] as CaseStudy[],
 } as const;
-
-/** The end-screen tile that opens like a window (top-middle of the 3×2
- * grid). The page from the project list to the footer sits on its tone, as if
- * inside that opened window. */
-export const WORK_WINDOW = { index: 1, tone: WORK.frames[1].tone } as const;
 
 /* ------------------------------------------------------------------
    Testimonials (spec §5.9) — genuine, approved quotes only.
@@ -245,33 +209,38 @@ export const WORK_WINDOW = { index: 1, tone: WORK.frames[1].tone } as const;
 export const TESTIMONIALS = {
   eyebrow: "Client words",
   heading: "Good Work Builds Lasting Partnerships.",
-  // Samples show the filled layout. Replace each with a genuine, approved quote
-  // (and drop `sample`) — never publish invented praise.
+  // Genuine, approved quotes only ({ quote, name, role, company }). While
+  // empty, the homepage shows PRINCIPLES in this slot instead.
+  items: [
+  ] as Testimonial[],
+} as const;
+
+/* ------------------------------------------------------------------
+   How we work with you — shown where testimonials go until genuine quotes
+   exist. Each point restates an approved FAQ answer: commitments about how
+   we work, no praise, results or service levels.
+   ------------------------------------------------------------------ */
+export const PRINCIPLES = {
+  eyebrow: "Working together",
+  heading: "How We Work With You.",
   items: [
     {
-      sample: true,
-      quote:
-        "Placeholder quote. A genuine client testimonial about working with Digital Wolf will go here, in the client's own words, once it has been approved for publication.",
-      name: "Client name",
-      role: "Role",
-      company: "Company",
+      title: "One connected plan",
+      body: "Technology, creative and marketing are planned together, so your website and your campaigns support each other.",
     },
     {
-      sample: true,
-      quote: "Placeholder quote. A shorter approved testimonial will go here.",
-      name: "Client name",
-      role: "Role",
-      company: "Company",
+      title: "Shaped around your stage",
+      body: "Startups, SMEs and established businesses each get an approach built around their goals and resources.",
     },
     {
-      sample: true,
-      quote:
-        "Placeholder quote. This slot shows how a longer testimonial wraps: a real client's words about the partnership, the work and what changed for their business will replace this text before launch.",
-      name: "Client name",
-      role: "Role",
-      company: "Company",
+      title: "Measured from the start",
+      body: "We agree the goals and measures that matter to your business, set up tracking to follow them, and review performance regularly.",
     },
-  ] as Testimonial[],
+    {
+      title: "A realistic plan, agreed up front",
+      body: "Scope, milestones and timeline are agreed with you during the Define stage, before work begins.",
+    },
+  ],
 } as const;
 
 /* ------------------------------------------------------------------

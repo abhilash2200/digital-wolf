@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { LIQUID_QUERY, createLiquidFilter } from "@/lib/liquid";
+import { REVEAL_START, SCRUB } from "@/lib/scroll";
 
 /**
  * Homepage scroll choreography. Sections opt in with data attributes, so they
@@ -55,7 +56,7 @@ export function ScrollChoreography() {
             y: rise,
             duration,
             ease,
-            scrollTrigger: { trigger: el, start: "top 88%", once: true },
+            scrollTrigger: { trigger: el, start: REVEAL_START, once: true },
           });
         });
 
@@ -72,7 +73,7 @@ export function ScrollChoreography() {
             duration,
             ease,
             stagger: desktop ? 0.09 : 0.06,
-            scrollTrigger: { trigger: group, start: "top 85%", once: true },
+            scrollTrigger: { trigger: group, start: REVEAL_START, once: true },
           });
         });
 
@@ -93,9 +94,9 @@ export function ScrollChoreography() {
             liquidCleanup.push(done);
             gsap.to(filter.displacement, {
               attr: { scale: 0 },
-              duration: 1.6,
+              duration: 1.2, // settles with the rise (1.1), not long after it
               ease: "expo.out",
-              scrollTrigger: { trigger: el, start: "top 90%", once: true },
+              scrollTrigger: { trigger: el, start: REVEAL_START, once: true },
               onComplete: done,
             });
           });
@@ -107,7 +108,7 @@ export function ScrollChoreography() {
         if (desktop) {
           const hero = document.querySelector<HTMLElement>("[data-hero-visual]")?.closest("section");
           if (hero) {
-            const out = { trigger: hero, start: "top top", end: "bottom top", scrub: 0.6 };
+            const out = { trigger: hero, start: "top top", end: "bottom top", scrub: SCRUB };
             gsap.utils.toArray<HTMLElement>("[data-hero-line]", hero).forEach((line, i) => {
               const dir = Number(line.dataset.heroLine) || 1;
               gsap.to(line, { xPercent: dir * (9 + i * 3), ease: "none", scrollTrigger: out });
@@ -135,7 +136,7 @@ export function ScrollChoreography() {
             ];
             const tl = gsap.timeline({
               defaults: { ease: "power2.inOut" },
-              scrollTrigger: { trigger: stage, start: "top top", end: "+=130%", pin: true, scrub: 0.8, anticipatePin: 1, refreshPriority: 2 },
+              scrollTrigger: { trigger: stage, start: "top top", end: "+=130%", pin: true, scrub: SCRUB, anticipatePin: 1, refreshPriority: 2 },
             });
             cards.forEach((card, i) => {
               tl.from(card, { ...pile[i % pile.length], duration: 1 }, i * 0.06);
@@ -156,7 +157,7 @@ export function ScrollChoreography() {
               {
                 y: -distance,
                 ease: "none",
-                scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: 0.6 },
+                scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: SCRUB },
               },
             );
           });
@@ -171,8 +172,8 @@ export function ScrollChoreography() {
           const spread = desktop ? 1 : 0.55;
           const tl = gsap.timeline({
             scrollTrigger: desktop
-              ? { trigger: vision, start: "top 85%", end: "center 50%", scrub: 0.8 }
-              : { trigger: vision, start: "top 80%", once: true },
+              ? { trigger: vision, start: REVEAL_START, end: "center 50%", scrub: SCRUB }
+              : { trigger: vision, start: REVEAL_START, once: true },
             defaults: { ease: desktop ? "none" : "power3.out" },
           });
           fields.forEach((field) => {
@@ -208,9 +209,9 @@ export function ScrollChoreography() {
               // lowest step (Discover) rising through the viewport.
               scrollTrigger: {
                 trigger: steps[0],
-                start: "top 85%",
+                start: REVEAL_START,
                 end: "top 35%",
-                scrub: 0.6,
+                scrub: SCRUB,
                 invalidateOnRefresh: true,
               },
             });
@@ -239,7 +240,7 @@ export function ScrollChoreography() {
             const rail = process.querySelector<HTMLElement>("[data-process-rail]");
             const track = rail?.parentElement;
             const nodes = process.querySelectorAll("[data-process-node]");
-            const tl = gsap.timeline({ scrollTrigger: { trigger: process, start: "top 80%", once: true } });
+            const tl = gsap.timeline({ scrollTrigger: { trigger: process, start: REVEAL_START, once: true } });
             if (rail) tl.from(rail, { scaleY: 0, duration: 1.2, ease: "power2.inOut" });
             if (spark && track) {
               tl.set(spark, { x: track.offsetLeft, y: track.offsetTop }, 0);

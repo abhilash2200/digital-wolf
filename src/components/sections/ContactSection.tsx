@@ -1,53 +1,77 @@
-import Image from "next/image";
+import { Fragment } from "react";
+import { ArrowUpRight } from "lucide-react";
 import { EnquiryButton } from "@/components/forms/EnquiryButton";
+import { EmberField } from "@/components/motion/EmberField";
+import { FrameLines } from "@/components/ui/FrameLines";
 import { ANCHORS, CTA } from "@/constants/site";
-import { CONTACT } from "@/constants/content";
+import { CONTACT, PHILOSOPHY } from "@/constants/content";
 
 /**
- * "Let's Make Your Next Move Matter." The closing bookend to the hero:
- * display-scale type beside a tall pearl ribbon whose ember twist turns level
- * with the one black action. No panel, no second CTA.
+ * "Let's Make Your Next Move Matter." The closing CTA band (Dec 2026
+ * redesign, layout after a user-supplied footer reference): a full-bleed
+ * animated ember light field, the centred headline, one ember action (arrow
+ * disc + pill) and the four disciplines along the bottom edge. The footer
+ * follows directly, framed by the same hairlines.
  */
 export function ContactSection() {
+  const disciplines = PHILOSOPHY.capabilities.map((c) => c.title);
   return (
     <section
       id={ANCHORS.contact}
       aria-labelledby="contact-heading"
-      className="relative isolate overflow-clip pt-6 pb-(--section-y) lg:pt-10"
+      className="relative isolate overflow-clip border-b border-white/[0.08] bg-[#111111] text-[#f2f2ee]"
     >
-      <div className="container-dw grid grid-cols-1 lg:grid-cols-12 lg:gap-x-6">
-        {/* Ribbon: a cropped band above the copy below desktop; a tall column
-            beside it from desktop, its twist level with the CTA. */}
-        <div
-          aria-hidden="true"
-          data-parallax="36"
-          className="relative -mx-(--gutter-x) aspect-[16/10] sm:aspect-[21/9] lg:col-span-5 lg:col-start-8 lg:row-start-1 lg:mx-0 lg:-mt-10 lg:-mb-16 lg:aspect-auto"
-        >
-          <div data-liquid-media className="art-feather-y absolute inset-0">
-            <Image
-              src={CONTACT.art}
-              alt=""
-              fill
-              sizes="(min-width: 1024px) 40vw, 100vw"
-              className="object-cover object-[70%_78%] lg:object-contain lg:object-[100%_50%]"
-            />
-          </div>
-        </div>
+      <EmberField className="-z-10" />
+      <FrameLines />
 
-        <div className="relative z-10 mt-6 lg:col-span-7 lg:col-start-1 lg:row-start-1 lg:mt-0 lg:py-16">
-          <h2 id="contact-heading" className="text-display max-w-[12ch] text-ink" data-reveal>
-            {CONTACT.heading}
-          </h2>
-          <div data-reveal>
-            <p className="text-body mt-8 max-w-[44ch] text-ink-muted">{CONTACT.body}</p>
-            <div className="mt-10">
-              <EnquiryButton variant="primary" size="lg" arrow>
-                {CTA.contact}
-              </EnquiryButton>
-            </div>
-          </div>
+      <div className="container-dw relative z-[2] flex flex-col items-center pt-[clamp(96px,11vw,170px)] text-center">
+        <h2
+          id="contact-heading"
+          data-reveal
+          className="max-w-[15ch] text-[clamp(2.5rem,1.6rem+3.6vw,4.75rem)] leading-[1.02] font-medium tracking-[-0.045em] text-balance"
+        >
+          {CONTACT.heading}
+        </h2>
+        <p data-reveal className="mt-6 max-w-[46ch] text-[0.9375rem] leading-relaxed text-white/72 md:text-base">
+          {CONTACT.body}
+        </p>
+        <div data-reveal className="mt-10 md:mt-12">
+          <EnquiryButton
+            variant="ghost"
+            className="group/cta h-auto gap-1 p-0 text-[#111111] hover:text-[#111111]"
+          >
+            <span
+              aria-hidden="true"
+              className="relative inline-flex size-13 items-center justify-center overflow-hidden rounded-full bg-ember transition-colors duration-300 group-hover/cta:bg-[#ff7a45] md:size-14"
+            >
+              <ArrowUpRight
+                className="size-5 transition-transform duration-500 ease-editorial group-hover/cta:translate-x-6 group-hover/cta:-translate-y-6 motion-reduce:transition-none"
+                strokeWidth={1.75}
+              />
+              <ArrowUpRight
+                className="absolute size-5 -translate-x-6 translate-y-6 transition-transform duration-500 ease-editorial group-hover/cta:translate-x-0 group-hover/cta:translate-y-0 motion-reduce:transition-none"
+                strokeWidth={1.75}
+              />
+            </span>
+            <span className="inline-flex h-13 min-w-[min(64vw,400px)] items-center justify-center rounded-full bg-ember px-8 text-base font-medium transition-colors duration-300 group-hover/cta:bg-[#ff7a45] md:h-14 md:text-[1.0625rem]">
+              {CTA.contact}
+            </span>
+          </EnquiryButton>
         </div>
       </div>
+
+      {/* The four disciplines, spread along the bottom edge. */}
+      <ul
+        aria-label="What we bring together"
+        className="container-dw relative z-[2] mt-[clamp(80px,9vw,140px)] flex flex-wrap items-center justify-center gap-x-6 gap-y-3 pb-7 text-[0.8125rem] uppercase tracking-[0.04em] text-white/85 md:justify-between md:text-[0.875rem]"
+      >
+        {disciplines.map((label, i) => (
+          <Fragment key={label}>
+            {i > 0 && <li aria-hidden="true" className="size-1 rounded-full bg-white/80" />}
+            <li>{label}</li>
+          </Fragment>
+        ))}
+      </ul>
     </section>
   );
 }

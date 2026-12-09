@@ -28,7 +28,7 @@ export function Wordmark({
         width={124}
         height={44}
         priority={priority}
-        className="h-8 w-auto object-contain md:h-9"
+        className="h-7 w-auto object-contain md:h-[30px]"
       />
     </Link>
   );

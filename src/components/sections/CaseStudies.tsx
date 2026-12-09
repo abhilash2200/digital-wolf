@@ -1,67 +1,102 @@
 import { ArrowUpRight } from "lucide-react";
 import { EnquiryButton } from "@/components/forms/EnquiryButton";
-import { SectionHeading } from "@/components/ui/SectionHeading";
+import { Eyebrow } from "@/components/ui/Eyebrow";
 import { SmartLink } from "@/components/ui/SmartLink";
-import { Pending, PlaceholderTag } from "@/components/ui/Placeholder";
+import { Pending } from "@/components/ui/Placeholder";
 import { ANCHORS, CTA } from "@/constants/site";
-import { WORK, WORK_WINDOW } from "@/constants/content";
+import { SERVICES, WORK } from "@/constants/content";
 import type { CaseStudy } from "@/types/site";
 import { cn } from "@/lib/cn";
-import { WorkRibbon } from "./WorkRibbon";
+import { WorkRibbon, type WorkCard } from "./WorkRibbon";
+import { WorkList, type WorkListRow } from "./WorkList";
 
-const isPlaceholder = (project: CaseStudy) => project.client === null;
+
+/** The approved heading split after each sentence: word-for-word slices. */
+const HEADING_LINES = WORK.heading.match(/[^.]+\.?/g)?.map((l) => l.trim()).filter(Boolean) ?? [WORK.heading];
+
+/** The six services in order, with their group: the cards and the list. */
+const SERVICE_ROWS = SERVICES.categories.flatMap((c) => c.services.map((svc) => ({ ...svc, group: c.title })));
+const CARDS: WorkCard[] = SERVICE_ROWS.map((svc) => ({ title: svc.title, note: svc.group }));
+/** Card colours of the grid tiles (WorkRibbon CARD_BG), so each preview matches its tile. */
+const TILE_BG = ["#111111", "#F2F1EC", "#FF5A1F", "#E4E2DC", "#1d1d20", "#FFFFFF"];
+const LIST_ROWS: WorkListRow[] = SERVICE_ROWS.map((svc, i) => ({
+  id: svc.id,
+  title: svc.title,
+  meta: svc.group,
+  summary: svc.summary,
+  image: svc.image,
+  bg: TILE_BG[i % TILE_BG.length] ?? "#1a1a1a",
+  service: svc.id,
+}));
 
 /**
- * Selected work: an ember ribbon draws itself across the stage on scroll —
- * in from the left, one loop, out to the right — with the project frames
- * riding along it (WorkRibbon; desktop pins the stage). The ribbon is
- * decorative; the numbered list below carries each project's details and
- * case-study action.
+ * Selected work / what we build: a train of service cards runs a fixed 3D
+ * spiral on scroll while the poster headline's lines cross, then the cards
+ * land as a 3×2 grid and slats close over it into the dark theme (WorkRibbon;
+ * desktop pins the stage). All decorative; the list below carries the
+ * content: real case studies once they exist (WORK.projects), until then
+ * what each service builds, with an action that opens the enquiry for it.
  */
 export function CaseStudies() {
-  const projects = [WORK.featured, ...WORK.supporting];
+  const projects = WORK.projects;
   return (
     <section
       id={ANCHORS.work}
       aria-labelledby="work-heading"
       className="overflow-x-clip"
     >
-      <WorkRibbon frames={WORK.frames} tileNote={WORK.tileNote}>
-        <div className="container-dw">
-          {/* Left column only: the ribbon's loop owns the right of the stage. */}
-          <div className="grid grid-cols-1 justify-items-start gap-6 lg:max-w-[44rem]">
-            <SectionHeading
+      <WorkRibbon cards={CARDS}>
+        {/* Desktop with motion: the wrappers dissolve (display: contents) and
+            the heading becomes a full-stage poster: its two lines cross the
+            stage in opposite directions under the card train. */}
+        <div className="container-dw lg:motion-safe:contents">
+          <div
+            data-reveal
+            className="grid grid-cols-1 justify-items-start gap-6 lg:max-w-[44rem] lg:motion-safe:contents"
+          >
+            {/* Draft: the kicker sits between the two lines, centred. */}
+            <div
+              data-work-cap
+              className="lg:motion-safe:absolute lg:motion-safe:top-[calc(31%+clamp(44px,7.4vw,128px)*1.02)] lg:motion-safe:left-1/2 lg:motion-safe:z-[1] lg:motion-safe:-translate-x-1/2"
+            >
+              <Eyebrow>{WORK.eyebrow}</Eyebrow>
+            </div>
+            <h2
               id="work-heading"
-              eyebrow={WORK.eyebrow}
-              title={WORK.heading}
-            />
-            <PlaceholderTag>{WORK.railNote}</PlaceholderTag>
+              className="text-section max-w-[18ch] text-ink lg:motion-safe:absolute lg:motion-safe:inset-x-0 lg:motion-safe:top-[31%] lg:motion-safe:max-w-none lg:motion-safe:text-center lg:motion-safe:text-[clamp(44px,7.4vw,128px)] lg:motion-safe:leading-[0.9] lg:motion-safe:tracking-[-0.045em]"
+            >
+              {HEADING_LINES.map((line, i) => (
+                <span key={line}>
+                  <span
+                    data-work-line
+                    className={cn(
+                      "lg:motion-safe:block lg:motion-safe:whitespace-nowrap lg:motion-safe:will-change-transform",
+                      i % 2 && "lg:motion-safe:mt-[0.4em]",
+                    )}
+                  >
+                    {line}
+                  </span>
+                  {i < HEADING_LINES.length - 1 && " "}
+                </span>
+              ))}
+            </h2>
           </div>
         </div>
       </WorkRibbon>
 
-      {/* Desktop: the opened window's surface starts here and runs to the
-          footer (WorkWindow), so what follows reads as inside that window. */}
-      <div
-        className="pt-12 pb-(--section-y) md:pt-16 lg:pt-20 lg:motion-safe:bg-(--window-tone)"
-        style={{ ["--window-tone" as string]: WORK_WINDOW.tone }}
-      >
+      {/* The dark theme starts here, where the slats closed, and runs to the
+          footer (page.tsx). */}
+      <div data-dark-start className="theme-dark pt-12 pb-(--section-y) md:pt-16 lg:pt-20">
         <div className="container-dw">
-          {projects.some(isPlaceholder) && (
-            <PlaceholderTag className="mb-8">
-              Project content pending
-            </PlaceholderTag>
+          {projects.length > 0 ? (
+            <ol data-reveal-group className="border-b border-line">
+              {projects.map((project, i) => (
+                <ProjectRow key={project.id} project={project} index={i + 1} featured={i === 0} />
+              ))}
+            </ol>
+          ) : (
+            <WorkList rows={LIST_ROWS} />
           )}
-          <ol data-reveal-group className="border-b border-line">
-            {projects.map((project, i) => (
-              <ProjectRow
-                key={project.id}
-                project={project}
-                index={i + 1}
-                featured={i === 0}
-              />
-            ))}
-          </ol>
           <div className="mt-12 md:mt-16">
             <EnquiryButton size="lg" arrow>
               {CTA.heroPrimary}
