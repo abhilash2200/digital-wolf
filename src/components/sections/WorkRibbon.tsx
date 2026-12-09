@@ -46,7 +46,28 @@ const CARD_BG = [
 ] as const;
 const isDark = (c: string) => ["#111111", "#1d1d20", "#2b2b2e"].includes(c);
 
-function paintCard(k: number, label: string, font: string) {
+/** What a card shows: its service, numbered 01–06 (the train repeats them). */
+export type WorkCard = { title: string; note: string };
+
+/** Breaks text into lines no wider than max (canvas has no wrapping). */
+function wrap(g: CanvasRenderingContext2D, text: string, max: number) {
+  const lines: string[] = [];
+  let line = "";
+  for (const word of text.split(" ")) {
+    const next = line ? `${line} ${word}` : word;
+    if (line && g.measureText(next).width > max) {
+      lines.push(line);
+      line = word;
+    } else line = next;
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+function paintCard(k: number, cards: WorkCard[], font: string) {
+  const n = cards.length ? k % cards.length : 0;
+  const card = cards[n] ?? { title: "", note: "" };
+  const num = String(n + 1).padStart(2, "0");
   const c = document.createElement("canvas");
   c.width = CW;
   c.height = CH;
@@ -110,18 +131,19 @@ function paintCard(k: number, label: string, font: string) {
       g.fillStyle = ink;
       g.font = `600 190px ${font}`;
       g.textBaseline = "alphabetic";
-      g.fillText(String(k + 1).padStart(2, "0"), 250, 300);
+      g.fillText(num, 250, 300);
       g.fillStyle = acc;
       g.fillRect(250, 326, 300, 10);
   }
+  // Label, top left: number and category, then the service name.
   g.fillStyle = ink;
-  g.font = `500 30px ${font}`;
   g.textBaseline = "top";
-  g.fillText(`Concept ${String(k + 1).padStart(2, "0")}`, 34, 34);
   g.globalAlpha = 0.62;
   g.font = `400 20px ${font}`;
-  g.fillText(label, 34, 74);
+  g.fillText(`${num} · ${card.note}`, 34, 34);
   g.globalAlpha = 1;
+  g.font = `500 30px ${font}`;
+  wrap(g, card.title, 230).forEach((l, i) => g.fillText(l, 34, 66 + i * 36));
   g.restore();
   if (!isDark(bg) && bg !== "#FF5A1F") {
     g.lineWidth = 1.5;
@@ -397,7 +419,7 @@ const setHeaderDark = (on: boolean) => document.documentElement.classList.toggle
  * train rests mid-run. Canvases, tiles and slats are decorative
  * (aria-hidden); the numbered project list carries the content.
  */
-export function WorkRibbon({ tileNote, children }: { tileNote: string; children: ReactNode }) {
+export function WorkRibbon({ cards: workCards, children }: { cards: WorkCard[]; children: ReactNode }) {
   const stageRef = useRef<HTMLDivElement>(null);
   const headRef = useRef<HTMLDivElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
@@ -436,7 +458,7 @@ export function WorkRibbon({ tileNote, children }: { tileNote: string; children:
     const boot = () => {
       if (disposed) return;
       const font = getComputedStyle(document.body).fontFamily;
-      cards = Array.from({ length: NCARDS }, (_, k) => paintCard(k, tileNote, font));
+      cards = Array.from({ length: NCARDS }, (_, k) => paintCard(k, workCards, font));
       tiles.forEach((t, i) => {
         const c = t.querySelector("canvas");
         const g = c?.getContext("2d");
@@ -726,7 +748,7 @@ export function WorkRibbon({ tileNote, children }: { tileNote: string; children:
       cancelAnimationFrame(frame);
       frame = 0;
     };
-  }, [tileNote]);
+  }, [workCards]);
 
   return (
     <div
